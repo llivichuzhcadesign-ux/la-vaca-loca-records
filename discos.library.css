@@ -332,3 +332,28 @@ body:not(.layered-ios-player) .library-mini-player .deck-time{font-size:10px;col
 
 .library-stock.is-sold-out{color:var(--lvl-muted)}
 @media(max-width:1023px){.expanded-library.library-detail-open .library-toolbar{padding-bottom:var(--lvl-space-4)!important}}
+
+
+/* Multi-track release listening list */
+.record-track-list{margin:24px 0 22px;max-width:620px;min-width:0}
+.record-track-list[hidden]{display:none!important}
+.record-track-list-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 0 10px;border-bottom:1px solid rgba(201,177,133,.28)}
+.record-track-list-heading>span{font-size:9px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--paper,#eee3cf)}
+.record-track-list-heading>small{font-size:9px;letter-spacing:.12em;color:var(--muted,#a79b89)}
+.record-track-list ol{list-style:none;margin:0;padding:0}
+.record-track-list li{margin:0;padding:0;border-bottom:1px solid rgba(201,177,133,.13)}
+.record-track-public-row{width:100%;min-height:48px;display:grid;grid-template-columns:34px minmax(0,1fr) 28px;align-items:center;gap:10px;padding:7px 5px;background:transparent;border:0;color:inherit;text-align:left;cursor:pointer;transition:background .18s,color .18s}
+.record-track-public-row:hover,.record-track-public-row:focus-visible{background:rgba(201,177,133,.08);outline:none}
+.record-track-public-row:focus-visible{box-shadow:inset 0 0 0 1px var(--pink,#ef4b9b)}
+.record-track-public-number{font-size:10px;font-variant-numeric:tabular-nums;color:var(--muted,#a79b89)}
+.record-track-public-title{min-width:0;overflow-wrap:anywhere;font-size:12px;line-height:1.4;color:var(--paper,#eee3cf)}
+.record-track-public-icon{display:grid;place-items:center;width:25px;height:25px;color:var(--muted,#a79b89)}
+.record-track-public-icon svg{width:17px;height:17px}
+.record-track-public-row.is-current{background:rgba(201,177,133,.09)}
+.record-track-public-row.is-current .record-track-public-number,.record-track-public-row.is-current .record-track-public-title,.record-track-public-row.is-current .record-track-public-icon{color:var(--pink,#ef4b9b)}
+.library-disc-information .record-track-list{grid-column:1/-1;width:100%;max-width:none;margin:22px 0}
+@media(max-width:700px){
+ .record-track-list{margin:20px 0}
+ .record-track-public-row{min-height:50px;grid-template-columns:30px minmax(0,1fr) 26px;gap:8px}
+ .record-track-public-title{font-size:12px}
+}
