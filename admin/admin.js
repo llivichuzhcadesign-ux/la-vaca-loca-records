@@ -535,7 +535,7 @@ function counts(){
 function renderStats(){const c=counts();byId('stats').innerHTML=[['Records',`${visibleCount(c.records,'records')} / ${c.records.length}`],['Sessions',`${visibleCount(c.sessions)} / ${c.sessions.length}`],['Archive',`${visibleCount(c.archive)} / ${c.archive.length}`],['Images used',c.media]].map(([label,value])=>`<article class="stat-card"><strong>${value}</strong><span>${label}</span></article>`).join('')}
 function recordTracksField(index,record){
  const tracks=Array.isArray(record.tracks)?record.tracks:(record.audioPreview||record.media?.audio?.url||record.media?.audio?.path?[{url:record.audioPreview||record.media?.audio?.url||record.media?.audio?.path}]:[]);
- return `<section class="record-track-manager full" data-record-track-editor="${index}" aria-label="Audio tracks for ${escapeText(record.title||'record')}">
+ return `<section class="record-track-manager full" data-record-track-editor="${index}" data-record-id="${escapeText(record.id||'')}" aria-label="Audio tracks for ${escapeText(record.title||'record')}">
   <div class="record-track-heading"><div><strong>Audio tracks</strong><small>Upload an entire release at once. Each track can be previewed, renamed and reordered.</small></div><span data-record-track-count>${tracks.length} ${tracks.length===1?'track':'tracks'}</span></div>
   <label class="record-track-dropzone" data-record-track-drop="${index}">
    <input type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac" multiple data-record-track-upload="${index}">
