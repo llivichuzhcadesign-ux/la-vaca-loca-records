@@ -235,7 +235,7 @@ function syncMediaAliases(){
   (draft.events||[]).forEach(ev=>{ev.media=ev.media||{};ev.media.poster={...(ev.media.poster||{}),type:'image',provider:ev.posterImage&&ev.posterImage.startsWith('data:')?'browser-draft':((ev.media.poster||{}).provider||'local'),url:ev.posterImage||((ev.media.poster||{}).url||''),alt:(ev.media.poster||{}).alt||`${ev.title||'Event'} poster`};ev.media.video={...(ev.media.video||{}),type:(ev.media.video||{}).type||'youtube',provider:(ev.media.video||{}).provider||'youtube',url:ev.video||((ev.media.video||{}).url||'')}});
   (draft.archiveItems||[]).forEach(a=>{a.media=a.media||{};a.media.image={...(a.media.image||{}),type:'image',provider:a.image&&a.image.startsWith('data:')?'browser-draft':((a.media.image||{}).provider||'local'),url:a.image||((a.media.image||{}).url||''),alt:(a.media.image||{}).alt||`${a.title||'Archive'} image`}});
 }
-function saveDraft(refreshEditors=true){
+function saveDraft(refreshEditors=true,showFeedback=true){
  syncMediaAliases();
  try{
   localStorage.setItem(STORAGE_KEY,JSON.stringify(draft));
@@ -251,7 +251,7 @@ function saveDraft(refreshEditors=true){
  // Structural edits (new/deleted/reordered items or media uploads) can request a full refresh.
  if(refreshEditors)refreshAll();
  else renderExport();
- showToast('Draft saved');
+ if(showFeedback)showToast('Draft saved');
  return true;
 }
 function resetDraft(){localStorage.removeItem(STORAGE_KEY);localStorage.removeItem(`${STORAGE_KEY}-saved-at`);draft=clone(original);calendarDefaults();homepageDefaults();lastSavedAt='';dirty=false;refreshAll();showToast('Local draft reset')}
