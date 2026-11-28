@@ -86,6 +86,17 @@ window.SITE_CONTENT = {
     if(entry.youtubeUrl)return entry.youtubeUrl;
     return '';
   }
+  function normalizeRecordTracks(record={}){
+    const current=record.media&&record.media.audio?record.media.audio:{};
+    const legacyUrl=record.audioPreview||current.url||current.path||'';
+    const source=Array.isArray(record.tracks)?record.tracks:(legacyUrl?[{title:current.title||record.title||'Audio preview',url:legacyUrl,fileName:''}]:[]);
+    return source.map((track,index)=>{
+      const url=String(track?.url||track?.path||track?.audioPreview||'').trim();
+      const fileName=track?.fileName||track?.name||'';
+      const fallbackTitle=fileName?fileName.replace(/\\.[^.]+$/,'').replace(/[_-]+/g,' ').trim():'Track '+(index+1);
+      return {...track,id:track?.id||`${record.id||'record'}-track-${String(index+1).padStart(2,'0')}`,title:track?.title||fallbackTitle,url,fileName,size:Number(track?.size)||0};
+    }).filter(track=>track.url);
+  }
   function normalizeAudio(item={}){
     const current=item.media&&item.media.audio?item.media.audio:{};
     const sourceType=item.audioType||current.sourceType||(item.youtubeUrl?'youtube':(item.audioPreview?'file':'none'));
@@ -97,6 +108,11 @@ window.SITE_CONTENT = {
     (content.records||[]).forEach(record=>{
       record.media=record.media||{};
       record.media.artwork=record.media.artwork||{source:'local',path:record.coverImage||'',url:'',alt:`${record.artist||''} ${record.title||''}`.trim()};
+      record.tracks=normalizeRecordTracks(record);
+      const firstTrack=record.tracks[0];
+      record.audioPreview=firstTrack?.url||'';
+      record.audioType=firstTrack?'file':'none';
+      record.media.audio={...(record.media.audio||{}),sourceType:firstTrack?'file':'none',path:firstTrack?.url||'',url:firstTrack?.url||'',youtubeUrl:'',youtubeId:'',title:firstTrack?.title||''};
       record.media.audio=normalizeAudio(record);
       record.coverImage=mediaUrl(record.media.artwork)||record.coverImage||'';
       record.audioType=record.media.audio.sourceType||record.audioType||'none';
