@@ -1,0 +1,44 @@
+.record-track-manager{grid-column:1/-1;min-width:0;padding:18px;border:1px solid rgba(238,229,211,.16);background:rgba(238,229,211,.035);display:grid;gap:13px}
+.record-track-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.record-track-heading>div{display:grid;gap:5px}
+.record-track-heading strong{font-size:16px;letter-spacing:-.02em;color:var(--paper)}
+.record-track-heading small,.record-track-file{color:var(--muted);font-size:11px;line-height:1.5}
+.record-track-heading>[data-record-track-count]{flex:none;padding:6px 9px;border:1px solid var(--line);color:var(--paper);font-size:10px;font-weight:900;text-transform:uppercase;white-space:nowrap}
+.record-track-dropzone{position:relative;display:flex;min-height:92px;align-items:center;justify-content:center;flex-direction:column;gap:5px;padding:16px;border:1px dashed rgba(238,229,211,.35);background:rgba(0,0,0,.16);text-align:center;cursor:pointer;transition:border-color .18s,background .18s}
+.record-track-dropzone:hover,.record-track-dropzone:focus-within,.record-track-dropzone.is-dragging{border-color:var(--pink);background:rgba(255,77,166,.07)}
+.record-track-dropzone input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.record-track-dropzone input[type=file]:disabled{cursor:wait}
+.record-track-add-icon{display:grid;place-items:center;width:25px;height:25px;border:1px solid var(--pink);border-radius:50%;color:var(--pink);font-size:19px;line-height:1}
+.record-track-dropzone strong{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--paper)}
+.record-track-dropzone small{font-size:11px;color:var(--muted)}
+.record-track-manager.is-uploading .record-track-dropzone{opacity:.58;cursor:wait}
+.record-track-progress{min-height:16px;margin:0;color:var(--muted);font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.record-track-progress[data-state=uploading]{color:var(--pink)}
+.record-track-progress[data-state=success]{color:#b8d5ad}
+.record-track-progress[data-state=error]{color:#e5a49a}
+.record-track-list{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+.record-track-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px;border:1px solid rgba(238,229,211,.13);background:rgba(0,0,0,.22);min-width:0}
+.record-track-number{display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--line);color:var(--pink);font-size:11px;font-weight:900;font-variant-numeric:tabular-nums}
+.record-track-main{display:grid;gap:7px;min-width:0}
+.record-track-title-label{display:grid;gap:5px;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.09em;text-transform:uppercase}
+.record-track-title-label input{width:100%;min-width:0;margin:0;padding:8px 10px;border:1px solid var(--line);background:#090908;color:var(--paper);font:inherit;font-size:13px;letter-spacing:normal;text-transform:none}
+.record-track-title-label input:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.record-track-file{overflow-wrap:anywhere}
+.record-track-main audio{display:block;width:100%;height:36px;min-width:0}
+.record-track-actions{display:flex;align-items:center;gap:5px}
+.record-track-actions .admin-action{min-height:36px;padding:7px 9px;font-size:10px}
+.record-track-actions .admin-action:disabled{opacity:.28;cursor:not-allowed}
+.record-track-empty{padding:18px;border:1px dashed var(--line);color:var(--muted);font-size:12px;text-align:center}
+@media(max-width:700px){
+ .record-track-manager{padding:13px;gap:11px}
+ .record-track-heading{align-items:center}
+ .record-track-heading strong{font-size:15px}
+ .record-track-heading small{max-width:260px;font-size:10px}
+ .record-track-dropzone{min-height:88px}
+ .record-track-row{grid-template-columns:30px minmax(0,1fr);gap:9px;padding:10px}
+ .record-track-number{width:28px;height:28px}
+ .record-track-actions{grid-column:2;justify-content:flex-start}
+ .record-track-actions .admin-action{min-height:40px;padding:8px 12px}
+ .record-track-main audio{height:40px}
+}
+@media(max-width:380px){.record-track-heading{align-items:flex-start;flex-direction:column}.record-track-row{grid-template-columns:26px minmax(0,1fr)}.record-track-actions{flex-wrap:wrap}}
