@@ -409,6 +409,49 @@ function playBrowsedRecord(){
  togglePlayback();
 }
 
+function renderRecordTrackList(record,node){
+ if(!node)return;
+ const tracks=recordTracks(record);
+ if(tracks.length<2){node.hidden=true;node.innerHTML='';return}
+ const active=selected?.id===record.id?selectedTrackIndex:0;
+ node.hidden=false;
+ node.innerHTML='<div class="record-track-list-heading"><span>TRACKLIST</span><small>'+tracks.length+' TRACKS</small></div><ol>'+
+  tracks.map((track,index)=>{
+   const current=selected?.id===record.id&&active===index;
+   const on=current&&!audio.paused&&!audio.ended;
+   return '<li><button type="button" class="record-track-public-row'+(current?' is-current':'')+'" data-record-track-index="'+index+'" aria-pressed="'+current+'" aria-label="'+escape((on?'Pause': 'Play')+' track '+(index+1)+': '+(track.title||'Track '+(index+1)))+'"><span class="record-track-public-number">'+String(index+1).padStart(2,'0')+'</span><span class="record-track-public-title">'+escape(track.title||'Track '+(index+1))+'</span><span class="record-track-public-icon">'+playerControlIcon(on?'pause':'play')+'</span></button></li>';
+  }).join('')+'</ol>';
+ node.querySelectorAll('[data-record-track-index]').forEach(button=>{
+  button.onclick=()=>playRecordTrack(record,Number(button.dataset.recordTrackIndex));
+ });
+}
+function refreshRecordTrackLists(record){
+ if(!record)return;
+ renderRecordTrackList(record,$('recordTrackList'));
+ const libraryList=$('libraryTrackList');
+ if(libraryList&&libraryPage?.type==='disc'&&libraryPage.record?.id===record.id)renderRecordTrackList(record,libraryList);
+}
+async function playRecordTrack(record,index){
+ const tracks=recordTracks(record),track=tracks[index];
+ if(!track||isLoadingDisc)return;
+ const wasSelected=record===selected,wasCurrent=wasSelected&&selectedTrackIndex===index;
+ if(wasCurrent&&!audio.paused&&!audio.ended){audio.pause();return}
+ if(!wasSelected)mountRecord(record);
+ selectedTrackIndex=index;
+ const sound=audioUrl(record,document.baseURI,index);
+ if(!sound){notice('Esta pista no tiene un archivo de audio disponible.');return}
+ const expected=new URL(sound,document.baseURI).href;
+ if(audio.src!==expected){audio.pause();audio.src=sound;audio.load()}
+ if(deckPlay)deckPlay.disabled=false;
+ refreshRecordTrackLists(record);
+ notice('Cargando '+(track.title||'pista '+(index+1))+'…');
+ try{
+  await audio.play();
+  notice('Escuchando '+(track.title||'pista '+(index+1))+' · '+record.artist+' — '+record.title);
+ }catch{
+  playing(false);notice('No se pudo reproducir esta pista. Intenta de nuevo.');
+ }
+}
 function updateSelectedInfo(r,browsing=false){
   if(!r)return;
   pendingRecord=r;
@@ -471,6 +514,7 @@ function updateSelectedInfo(r,browsing=false){
   link.hidden=!phone;
   link.textContent=stockCount(r)===0?'Consultar disponibilidad':'Consultar este disco';
   if(phone)link.href='https://wa.me/'+phone+'?text='+encodeURIComponent('Hola! Me interesa '+r.artist+' — '+r.title+' ('+r.id+'). ¿Está disponible?');
+  refreshRecordTrackLists(r);
 }
 
 const artworkDialog=$('artworkDialog');
@@ -546,6 +590,7 @@ function mountRecord(r,focusView=false,infoReady=false){
   if(!r)return;
   selection++;
   selected=r;
+  selectedTrackIndex=0;
   pendingRecord=null;
   stopCurrentForSwap();
   applyTempo(tempoPercent);
@@ -567,7 +612,7 @@ function mountRecord(r,focusView=false,infoReady=false){
     image.src=src;
   }
 
-  const sound=audioUrl(r,document.baseURI);
+  const sound=audioUrl(r,document.baseURI,selectedTrackIndex);
   if(deckPlay)deckPlay.disabled=!sound;
   if(sound){
     audio.preload='auto';
@@ -576,6 +621,7 @@ function mountRecord(r,focusView=false,infoReady=false){
     scratchSound?.prepare(false)?.catch(()=>{});
   }
   notice(iosDiscView&&!sound?'Sin adelanto de audio':'Disco listo en el plato.');
+  refreshRecordTrackLists(r);
 
   if(sleeveZone){
     sleeveZone.classList.remove('is-ejecting','is-flying','is-swapping');
@@ -792,7 +838,7 @@ async function togglePlayback(){
     return;
   }
 
-  const sound=audioUrl(selected,document.baseURI);
+  const sound=audioUrl(selected,document.baseURI,selectedTrackIndex);
   if(!sound){
     playing(false);notice('Sin adelanto de audio');
     return;
@@ -838,10 +884,12 @@ audio.addEventListener('playing',()=>{
   demoPlaying=false;
   stopDemoClock();
   playing(true);
+  refreshRecordTrackLists(selected);
 });
-audio.addEventListener('pause',()=>{if(!demoPlaying)playing(false)});
+audio.addEventListener('pause',()=>{if(!demoPlaying)playing(false);refreshRecordTrackLists(selected)});
 audio.addEventListener('ended',()=>{
   playing(false);
+  refreshRecordTrackLists(selected);
   notice('Adelanto terminado.');
 });
 audio.addEventListener('error',()=>{
