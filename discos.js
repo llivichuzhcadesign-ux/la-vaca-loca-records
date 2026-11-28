@@ -411,6 +411,7 @@ function playBrowsedRecord(){
 
 function renderRecordTrackList(record,node){
  if(!node)return;
+ const focusedIndex=node.contains(document.activeElement)?document.activeElement.dataset.recordTrackIndex:null;
  const tracks=recordTracks(record);
  if(tracks.length<2){node.hidden=true;node.innerHTML='';return}
  const active=selected?.id===record.id?selectedTrackIndex:0;
@@ -424,6 +425,7 @@ function renderRecordTrackList(record,node){
  node.querySelectorAll('[data-record-track-index]').forEach(button=>{
   button.onclick=()=>playRecordTrack(record,Number(button.dataset.recordTrackIndex));
  });
+ if(focusedIndex!==null)node.querySelector('[data-record-track-index="'+focusedIndex+'"]')?.focus({preventScroll:true});
 }
 function refreshRecordTrackLists(record){
  if(!record)return;
