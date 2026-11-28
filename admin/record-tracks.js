@@ -3,7 +3,6 @@
  const ROOT='[data-record-track-editor]';
  const AUDIO_EXT=/\\.(mp3|m4a|wav|aac|ogg|flac)$/i;
  const MAX_BYTES=50*1024*1024;
- const objectUrls=new Set();
  const api=()=>window.LVLAdminCloud||null;
  const escapeText=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
  const formatBytes=value=>{const n=Number(value)||0;if(n<1024)return n+' B';if(n<1024*1024)return (n/1024).toFixed(1)+' KB';return (n/1024/1024).toFixed(2)+' MB'};
@@ -51,7 +50,7 @@
  function saveTracks(index,tracks){
   const cloud=api();if(!cloud?.setValue||!cloud?.saveDraft)throw new Error('The admin draft is not ready. Refresh the page and try again.');
   cloud.setValue('records.'+index+'.tracks',tracks);
-  cloud.saveDraft(false);
+  cloud.saveDraft(false,false);
  }
  function setProgress(root,message,state=''){
   const node=root.querySelector('[data-record-track-progress]');
@@ -143,5 +142,4 @@
  const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)scan(node)})));
  observer.observe(document.body,{childList:true,subtree:true});
  scan();
- window.addEventListener('beforeunload',()=>objectUrls.forEach(url=>URL.revokeObjectURL(url)));
 })();
