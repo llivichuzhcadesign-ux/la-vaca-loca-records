@@ -7,8 +7,14 @@ const filterRecords=(records,query,genre)=>{const terms=normalizeSearch(query).s
 const stockCount=r=>Math.max(0,Math.floor(Number(r?.stock)||0));
 const stockLabel=r=>stockCount(r)>0?'Disponible':'Agotado';
 function filterLibraryRecords(records,query,genre,liked=null){const result=filterRecords(records,query,genre);return liked===null?result:result.filter(r=>liked.has(r.id))}
-function audioUrl(r,base){
-  const s=String(r.media?.audio?.url||r.audioPreview||r.media?.audio?.path||'').trim();
+function recordTracks(record){
+  if(Array.isArray(record?.tracks))return record.tracks.map(track=>({...track,url:String(track?.url||track?.path||track?.audioPreview||'')})).filter(track=>track.url);
+  const legacy=String(record?.media?.audio?.url||record?.audioPreview||record?.media?.audio?.path||'').trim();
+  return legacy?[{id:(record?.id||'record')+'-track-01',title:record?.media?.audio?.title||record?.title||'Audio preview',url:legacy}]:[];
+}
+function audioUrl(r,base,trackIndex=0){
+  const track=recordTracks(r)[trackIndex];
+  const s=String(track?.url||'').trim();
   if(/^data:audio\/[\w.+-]+;base64,[a-z0-9+/=]+$/i.test(s))return s;
   try{
     const u=new URL(s,base);
@@ -17,7 +23,7 @@ function audioUrl(r,base){
   }catch{return ''}
 }
 function time(s){return Number.isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00'}
-if(typeof module!=='undefined')module.exports={visible,filterRecords,filterLibraryRecords,audioUrl,time,stockCount,stockLabel};
+if(typeof module!=='undefined')module.exports={visible,filterRecords,filterLibraryRecords,recordTracks,audioUrl,time,stockCount,stockLabel};
 if(typeof document==='undefined')return;
 
 const $=id=>document.getElementById(id);
@@ -55,6 +61,7 @@ if(sleeveZone){
 const colors=['#864833','#35493f','#827451','#493d57','#a25439','#394c5a'];
 
 let selected=null;
+let selectedTrackIndex=0;
 let pendingRecord=null;
 let results=records;
 let selection=0;
