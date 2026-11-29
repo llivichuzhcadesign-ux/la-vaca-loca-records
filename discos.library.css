@@ -357,3 +357,14 @@ body:not(.layered-ios-player) .library-mini-player .deck-time{font-size:10px;col
  .record-track-public-row{min-height:50px;grid-template-columns:30px minmax(0,1fr) 26px;gap:8px}
  .record-track-public-title{font-size:12px}
 }
+
+/* Cover-mounted play control. */
+.record-tile{position:relative}
+.record-tile>.sleeve{position:relative}
+.record-tile>.sleeve-preview{position:absolute;z-index:6;top:10px;right:10px;display:grid;place-items:center;width:42px;height:42px;min-height:42px;padding:0;border:1px solid #f3e5ca55;border-radius:50%;background:#17120fdc;color:#f1e5cf;box-shadow:0 3px 12px #0006,inset 0 1px 0 #fff2;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.record-tile>.sleeve-preview svg{width:18px;height:18px}
+.record-tile>.sleeve-preview[aria-pressed="true"]{background:#d4dfb9;color:#202316;border-color:#d4dfb9}
+.record-tile>.sleeve-preview:disabled{opacity:.72;color:#b9ad9a}
+.record-tile>.sleeve-preview:focus-visible{outline:2px solid #e5d6b6;outline-offset:3px}
+@media(hover:hover){.record-tile>.sleeve-preview:hover:not(:disabled){transform:scale(1.06);background:#e6d8bb;color:#241a13;border-color:#e6d8bb}}
+@media(max-width:650px){.record-tile>.sleeve-preview{top:8px;right:8px;width:44px;height:44px;min-height:44px}}
