@@ -1058,7 +1058,7 @@ function syncLibraryCardStates(){
   card.classList.toggle('is-listening',on);card.classList.toggle('is-saved',liked);
   card.setAttribute('aria-label','Abrir '+r.artist+' — '+r.title+' · '+price(r)+' · '+stockLabel(r)+(r.condition?' · '+r.condition:'')+(on?' · En reproducción':'')+(liked?' · Guardado en favoritos':''));
  });
- gallery.querySelectorAll('[data-preview-index]').forEach(button=>{const r=records[Number(button.dataset.previewIndex)];if(!r)return;const on=r===selected&&!audio.paused&&!audio.ended;button.setAttribute('aria-pressed',String(on));button.setAttribute('aria-label',(button.disabled?'Sin adelanto: ':on?'Pausar ':'Reproducir ')+r.title);button.title=button.disabled?'Sin adelanto de audio':on?'Pausar '+r.title:'Reproducir '+r.title;button.innerHTML=playerControlIcon(on?'pause':'play')'});
+ gallery.querySelectorAll('[data-preview-index]').forEach(button=>{const r=records[Number(button.dataset.previewIndex)];if(!r)return;const on=r===selected&&!audio.paused&&!audio.ended;button.setAttribute('aria-pressed',String(on));button.setAttribute('aria-label',(button.disabled?'Sin adelanto: ':on?'Pausar ':'Reproducir ')+r.title);button.title=button.disabled?'Sin adelanto de audio':on?'Pausar '+r.title:'Reproducir '+r.title;button.innerHTML=playerControlIcon(on?'pause':'play')});
 }
 function wireLibraryShelves(){
  if(!libraryShelfObserver&&window.ResizeObserver)libraryShelfObserver=new ResizeObserver(entries=>entries.forEach(entry=>entry.target.updateShelfControls?.()));
