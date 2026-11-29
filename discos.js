@@ -388,7 +388,7 @@ function buildIosJackets(){
 function syncIosJackets(r,on=!audio.paused){
  if(!r||!$('iosJacketRail'))return;
  $('iosJacketRail').querySelectorAll('[data-jacket]').forEach(button=>{const item=records[Number(button.dataset.jacket)];button.setAttribute('aria-pressed',String(item===r));button.classList.toggle('is-loaded',item===selected&&iosStartedId===item.id);button.classList.toggle('is-spinning',item===selected&&on)});
- $('iosPrevious').disabled=!playbackStepTarget(-1);$('iosNext').disabled=!playbackStepTarget(1);
+ syncPlaybackNavigation();
  const button=$('iosSheetPlay'),available=!!audioUrl(r,document.baseURI),active=r===selected&&on;
  button.disabled=!available;paintPlayerButton(button,active,available?(active?'Pausar':'Reproducir '+r.title):'Sin adelanto de audio');
  iosSheet.classList.toggle('is-browsing',r!==selected);
@@ -448,6 +448,12 @@ function stepPlayback(direction){
  const target=playbackStepTarget(direction);
  if(target)playRecordTrack(target.record,target.index);
 }
+function syncPlaybackNavigation(){
+ if($('miniPrevious'))$('miniPrevious').disabled=!playbackStepTarget(-1);
+ if($('miniNext'))$('miniNext').disabled=!playbackStepTarget(1);
+ if($('iosPrevious'))$('iosPrevious').disabled=!playbackStepTarget(-1);
+ if($('iosNext'))$('iosNext').disabled=!playbackStepTarget(1);
+}
 async function playRecordTrack(record,index){
  const tracks=recordTracks(record),track=tracks[index];
  if(!track||isLoadingDisc)return;
@@ -455,6 +461,7 @@ async function playRecordTrack(record,index){
  if(wasCurrent&&!audio.paused&&!audio.ended){audio.pause();return}
  if(!wasSelected)mountRecord(record);
  selectedTrackIndex=index;
+ syncPlaybackNavigation();
  const sound=audioUrl(record,document.baseURI,index);
  if(!sound){notice('Esta pista no tiene un archivo de audio disponible.');return}
  const expected=new URL(sound,document.baseURI).href;
@@ -475,7 +482,7 @@ function updateSelectedInfo(r,browsing=false){
   $('recordTitle').textContent=r.title;
   $('recordArtist').textContent=r.artist;
   if(!browsing){
-  if($('miniPrevious'))$('miniPrevious').disabled=!playbackStepTarget(-1);if($('miniNext'))$('miniNext').disabled=!playbackStepTarget(1);
+  syncPlaybackNavigation();
   $('libraryPlayerTitle').textContent=r.title;
   $('libraryPlayerArtist').textContent=r.artist;
   const miniArt=$('miniPlayerArtwork');if(miniArt){
