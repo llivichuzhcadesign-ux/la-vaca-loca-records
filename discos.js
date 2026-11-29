@@ -558,7 +558,7 @@ artworkDialog.addEventListener('close',()=>{resetArtworkZoom();$('artworkFull').
 function libraryRecordCards(items){return items.map((r,i)=>{
     const detail=[r.genre,r.year].filter(Boolean).join(' · ');
     const soldOut=stockCount(r)===0,available=!!audioUrl(r,document.baseURI),index=records.indexOf(r);
-    return '<article class="record-tile"><button type="button" class="sleeve" data-index="'+index+'" aria-label="Abrir '+escape(r.artist+' — '+r.title)+'"><span class="sleeve-art" style="--sleeve-color:'+recordColor(r)+'"><span class="fallback-type">'+escape(r.title)+'</span><span class="fallback-code">'+escape(r.id)+' / LVL RECORDS</span>'+(cover(r)?'<img src="'+escape(cover(r))+'" alt="" loading="lazy">':'')+'<span class="sleeve-listening" aria-hidden="true"><i></i><i></i><i></i></span><span class="sleeve-saved" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg></span></span><span class="sleeve-meta"><strong>'+escape(r.title)+'</strong><small>'+escape(r.artist)+'</small><span class="sleeve-footer"><span class="sleeve-detail">'+escape(detail)+'</span><span class="sleeve-price">'+escape(price(r))+'</span></span><span class="sleeve-availability'+(soldOut?' is-sold-out':'')+'">'+stockLabel(r)+(r.condition?' · '+escape(r.condition):'')+'</span></span></button><button type="button" class="sleeve-preview" data-preview-index="'+index+'" '+(available?'':'disabled')+' aria-label="'+escape((available?'Reproducir ':'Sin adelanto: ')+r.title)+'" title="'+escape(available?'Reproducir '+r.title:'Sin adelanto de audio')+'">'+playerControlIcon('play')+'</button></article>';
+    return '<article class="record-tile"><button type="button" class="sleeve" data-index="'+index+'" aria-label="Reproducir '+escape(r.artist+' — '+r.title)+'"><span class="sleeve-art" style="--sleeve-color:'+recordColor(r)+'"><span class="fallback-type">'+escape(r.title)+'</span><span class="fallback-code">'+escape(r.id)+' / LVL RECORDS</span>'+(cover(r)?'<img src="'+escape(cover(r))+'" alt="" loading="lazy">':'')+'<span class="sleeve-listening" aria-hidden="true"><i></i><i></i><i></i></span><span class="sleeve-saved" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg></span></span><span class="sleeve-meta"><strong>'+escape(r.title)+'</strong><small>'+escape(r.artist)+'</small><span class="sleeve-footer"><span class="sleeve-detail">'+escape(detail)+'</span><span class="sleeve-price">'+escape(price(r))+'</span></span><span class="sleeve-availability'+(soldOut?' is-sold-out':'')+'">'+stockLabel(r)+(r.condition?' · '+escape(r.condition):'')+'</span></span></button></article>'
   }).join('');
 }
 
@@ -585,19 +585,26 @@ function renderGallery(){
   wireLibraryShelves();
   gallery.querySelectorAll('img').forEach(img=>img.onerror=()=>img.remove());
   gallery.querySelectorAll('[data-index]').forEach(button=>{
-    button.onclick=()=>stageFromLibrary(records[+button.dataset.index]);
+    button.onclick=()=>handleLibraryCoverClick(records[+button.dataset.index]);
   });
-  gallery.querySelectorAll('[data-preview-index]').forEach(button=>{button.onclick=()=>playRecordPreview(records[Number(button.dataset.previewIndex)],button.dataset.previewIndex)});
+
 }
 
-// Opening record information never interrupts playback; listening is explicit.
-function playRecordPreview(r,index=null){
- if(!r||!audioUrl(r,document.baseURI)||isLoadingDisc)return;
- const position=index===null?null:gallery.querySelector('.record-shelf-row')?.scrollLeft;
- if(r!==selected)mountRecord(r);
- togglePlayback();
- if(index!==null){const row=gallery.querySelector('.record-shelf-row');if(row&&position!=null)row.scrollLeft=position;gallery.querySelector('[data-preview-index="'+index+'"]')?.focus({preventScroll:true})}
+// The sleeve is the single playback target. Tapping the same release while
+// it is playing opens its detail page; tapping it while paused resumes the track.
+function handleLibraryCoverClick(record){
+ if(!record||isLoadingDisc)return;
+ if(record===selected&&!audio.paused&&!audio.ended){
+  stageFromLibrary(record);
+  return;
+ }
+ if(!audioUrl(record,document.baseURI)){
+  stageFromLibrary(record);
+  return;
+ }
+ playRecordTrack(record,record===selected?selectedTrackIndex:0);
 }
+
 function stopCurrentForSwap(){
   demoPlaying=false;
   stopDemoClock();
@@ -1058,7 +1065,7 @@ function syncLibraryCardStates(){
   card.classList.toggle('is-listening',on);card.classList.toggle('is-saved',liked);
   card.setAttribute('aria-label','Abrir '+r.artist+' — '+r.title+' · '+price(r)+' · '+stockLabel(r)+(r.condition?' · '+r.condition:'')+(on?' · En reproducción':'')+(liked?' · Guardado en favoritos':''));
  });
- gallery.querySelectorAll('[data-preview-index]').forEach(button=>{const r=records[Number(button.dataset.previewIndex)];if(!r)return;const on=r===selected&&!audio.paused&&!audio.ended;button.setAttribute('aria-pressed',String(on));button.setAttribute('aria-label',(button.disabled?'Sin adelanto: ':on?'Pausar ':'Reproducir ')+r.title);button.title=button.disabled?'Sin adelanto de audio':on?'Pausar '+r.title:'Reproducir '+r.title;button.innerHTML=playerControlIcon(on?'pause':'play')});
+
 }
 function wireLibraryShelves(){
  if(!libraryShelfObserver&&window.ResizeObserver)libraryShelfObserver=new ResizeObserver(entries=>entries.forEach(entry=>entry.target.updateShelfControls?.()));
