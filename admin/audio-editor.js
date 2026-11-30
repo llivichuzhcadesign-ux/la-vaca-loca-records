@@ -29,7 +29,7 @@
    const value=limit(Number(slider.value)||0,-12,12);
    state.eq[band]=value;
    get('audioEdit'+band[0].toUpperCase()+band.slice(1)+'Value').textContent=(value>0?'+':'')+value+' dB';
-   if(state.filters)state.filters[band].gain.setTargetAtTime(value,state.context.currentTime,.012);
+   if(state.filters)state.filters[band].gain.setTargetAtTime(state.bypass?0:value,state.context.currentTime,.012);
   });
  }
  function stopPreview(preserve=true){
@@ -126,7 +126,7 @@
    if(state!==current)return;
    if(current.playhead>=current.end-.02)current.playhead=current.start;
    const offset=limit(current.playhead,current.start,current.end-.01);
-   const filters=createEQ(current.context,current.eq);
+   const filters=createEQ(current.context,current.bypass?defaultEQ():current.eq);
    const source=current.context.createBufferSource();
    source.buffer=current.buffer;
    source.connect(filters.input);filters.output.connect(current.context.destination);
@@ -155,7 +155,7 @@
   const dialog=Dialog();if(!dialog)return;
   dialog.dataset.busy=busy?'true':'false';
   dialog.querySelectorAll('button,input').forEach(control=>{
-   if(control.dataset.audioEditClose!==undefined||control.id==='audioEditSave'||control.id==='audioEditPlay'||control.id==='audioEditReset'||control.matches('input[type=range]'))control.disabled=busy;
+   if(control.dataset.audioEditClose!==undefined||control.id==='audioEditSave'||control.id==='audioEditPlay'||control.id==='audioEditBypass'||control.id==='audioEditReset'||control.matches('input[type=range]'))control.disabled=busy;
   });
  }
  function cleanName(name){
@@ -236,10 +236,21 @@
   ['low','mid','high'].forEach(band=>get('audioEdit'+band[0].toUpperCase()+band.slice(1)).addEventListener('input',applyEQ));
   get('audioEditReset').addEventListener('click',()=>{
    ['Low','Mid','High'].forEach(band=>get('audioEdit'+band).value=0);
+   if(state)state.bypass=false;
+   get('audioEditBypass').setAttribute('aria-pressed','false');
+   get('audioEditBypass').textContent='Bypass EQ';
    applyEQ();
    if(state?.buffer)trim(0,state.buffer.duration);
   });
   get('audioEditPlay').addEventListener('click',preview);
+  get('audioEditBypass').addEventListener('click',()=>{
+   if(!state?.buffer)return;
+   state.bypass=!state.bypass;
+   get('audioEditBypass').setAttribute('aria-pressed',String(state.bypass));
+   get('audioEditBypass').textContent=state.bypass?'EQ bypassed':'Bypass EQ';
+   applyEQ();
+   setStatus(state.bypass?'Playing without EQ for comparison. The saved edit still uses your EQ settings.':'EQ active for preview.');
+  });
   get('audioEditSave').addEventListener('click',save);
   const canvas=get('audioEditWaveform');
   let pointerHandle=null;
@@ -281,13 +292,15 @@
    file:file||null,url:url||'',name:name||file?.name||'audio.mp3',
    title:title||name||file?.name||'Track',onSave,
    context:new AudioContextClass(),abort:new AbortController(),
-   buffer:null,eq:defaultEQ(),filters:null,
+   buffer:null,eq:defaultEQ(),bypass:false,filters:null,
    start:0,end:0,playhead:0,from:0,startedAt:0,
    source:null,playing:false,frame:0,busy:false
   };
   state=current;
   get('audioEditTitle').textContent=current.title;
   get('audioEditSave').textContent=file?'Save & add edited track':'Replace with edited audio';
+  get('audioEditBypass').setAttribute('aria-pressed','false');
+  get('audioEditBypass').textContent='Bypass EQ';
   get('audioEditLoading').textContent='Reading and decoding audio…';
   get('audioEditLoading').hidden=false;
   get('audioEditWorkspace').hidden=true;
