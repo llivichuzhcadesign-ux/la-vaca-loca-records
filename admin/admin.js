@@ -541,6 +541,11 @@ function recordTracksField(index,record){
    <input type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac" multiple data-record-track-upload="${index}">
    <span class="record-track-add-icon" aria-hidden="true">+</span><strong>Add tracks</strong><small>Choose multiple audio files or drag them here</small>
   </label>
+  <div class="record-track-import-actions">
+   <button type="button" class="admin-action secondary record-track-edit-trigger" data-record-track-edit-select="${index}">Edit audio before upload</button>
+   <input type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac" data-record-track-edit-file="${index}" hidden aria-label="Choose one audio file to trim and equalize">
+   <small>Multi-file uploads stay unchanged. Edit any uploaded track from the tracklist below.</small>
+  </div>
   <p class="record-track-progress" data-record-track-progress role="status" aria-live="polite"></p>
   <ol class="record-track-list" data-record-track-list></ol>
  </section>`;
