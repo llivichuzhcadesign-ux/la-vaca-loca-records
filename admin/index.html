@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Admin — La Vaca Loca Records</title>
 <link rel="stylesheet" href="admin.css?v=20261126-metallic-gold-v1"><link rel="stylesheet" href="record-tracks.css?v=20261128-multitrack-v1">
+<link rel="stylesheet" href="audio-editor.css?v=20261130-v1">
 </head>
 <body>
 <header class="admin-header">
@@ -256,6 +257,42 @@
     </div>
   </div>
 </dialog>
+
+<dialog id="recordAudioEditDialog" class="record-audio-dialog" aria-labelledby="audioEditHeading">
+ <section class="record-audio-editor">
+  <header class="record-audio-header">
+   <div><p class="eyebrow">RECORDS / MINI AUDIO EDITOR</p><h2 id="audioEditHeading">Edit audio — <span id="audioEditTitle">Track</span></h2></div>
+   <button type="button" class="admin-action secondary" data-audio-edit-close aria-label="Close audio editor">Close</button>
+  </header>
+  <p id="audioEditLoading" class="record-audio-loading">Reading and decoding audio…</p>
+  <div id="audioEditWorkspace" class="record-audio-workspace" hidden>
+   <section class="record-audio-section" aria-label="Waveform and trimming">
+    <div class="record-audio-wave-heading"><span class="record-audio-section-caption">01 / TRIM AUDIO</span><output id="audioEditDuration">0:00</output></div>
+    <div class="record-audio-wave-shell"><canvas id="audioEditWaveform" width="900" height="165" aria-hidden="true"></canvas></div>
+    <div class="record-audio-wave-footer"><span>Drag waveform edges to trim</span><span>Playhead <output id="audioEditPosition">0:00</output></span></div>
+    <div class="record-audio-trim-controls">
+     <label for="audioEditStart"><span>Start <output id="audioEditStartValue">0:00</output></span><input id="audioEditStart" type="range" min="0" max="60" step=".01" value="0"></label>
+     <label for="audioEditEnd"><span>End <output id="audioEditEndValue">0:00</output></span><input id="audioEditEnd" type="range" min="0" max="60" step=".01" value="60"></label>
+    </div>
+   </section>
+   <section class="record-audio-section" aria-label="Equalizer">
+    <div class="record-audio-eq-heading"><span class="record-audio-section-caption">02 / THREE-BAND EQ</span><span class="record-audio-section-caption">±12 dB</span></div>
+    <div class="record-audio-eq-grid">
+     <label for="audioEditLow"><strong>LOW</strong><small>180 Hz</small><input id="audioEditLow" type="range" min="-12" max="12" step="1" value="0"><output id="audioEditLowValue" class="record-audio-eq-value">0 dB</output></label>
+     <label for="audioEditMid"><strong>MID</strong><small>1.1 kHz</small><input id="audioEditMid" type="range" min="-12" max="12" step="1" value="0"><output id="audioEditMidValue" class="record-audio-eq-value">0 dB</output></label>
+     <label for="audioEditHigh"><strong>HIGH</strong><small>4.5 kHz</small><input id="audioEditHigh" type="range" min="-12" max="12" step="1" value="0"><output id="audioEditHighValue" class="record-audio-eq-value">0 dB</output></label>
+    </div>
+   </section>
+   <div class="record-audio-controls">
+    <button type="button" id="audioEditPlay" class="admin-action secondary">Play selection</button>
+    <button type="button" id="audioEditReset" class="admin-action secondary">Reset edits</button>
+    <button type="button" id="audioEditSave" class="admin-action">Save edited audio</button>
+   </div>
+   <p class="record-audio-footnote">Edits are exported as WAV. The original recording stays in storage. Large selections may exceed the 50 MB upload limit.</p>
+  </div>
+  <p id="audioEditStatus" class="record-audio-status" aria-live="polite" role="status"></p>
+ </section>
+</dialog>
 <dialog id="galleryPicker" class="gallery-picker"><div class="panel-head"><h2>Choose a photo</h2><button class="admin-action secondary" id="galleryPickerClose" type="button">Close</button></div><input id="galleryPickerSearch" type="search" placeholder="Search photos" aria-label="Search gallery photos"><p id="galleryPickerStatus" role="status"></p><div class="gallery-grid" id="galleryPickerGrid"></div><button class="admin-action secondary" id="galleryPickerMore" type="button" hidden>Load more</button></dialog>
 <div class="toast" id="adminToast" role="status" aria-live="polite"></div>
 <script src="../data.js?v=20261128-multitrack-v1"></script>
@@ -268,7 +305,7 @@ document.addEventListener('click',function(event){
 });
 </script>
 <script src="../calendar-content.js"></script>
-<script src="../responsive-crop.js?v=20261101-no-watermark"></script><script src="admin.js?v=20261128-multitrack-v2"></script><script src="record-tracks.js?v=20261128-multitrack-v2"></script><script src="hero-crop.js?v=20261101-no-watermark"></script><script src="hero-drop.js?v=20261101-hero-drop"></script>
+<script src="../responsive-crop.js?v=20261101-no-watermark"></script><script src="admin.js?v=20261128-multitrack-v2"></script><script src="audio-editor.js?v=20261130-v1"></script><script src="record-tracks.js?v=20261128-multitrack-v2"></script><script src="hero-crop.js?v=20261101-no-watermark"></script><script src="hero-drop.js?v=20261101-hero-drop"></script>
 <script src="hero-overlay.js?v=20261101-no-watermark"></script>
 <script src="gallery.js?v=gallery-only-20260929"></script>
 <script src="audio-upload.js"></script><script src="mobile.js?v=scroll-tabs-20261023"></script><script src="team.js?v=password-recovery-20261026"></script>
