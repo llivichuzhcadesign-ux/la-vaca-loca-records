@@ -1,7 +1,7 @@
 (function(){
  'use strict';
  const ROOT='[data-record-track-editor]';
- const AUDIO_EXT=/\\.(mp3|m4a|wav|aac|ogg|flac)$/i;
+ const AUDIO_EXT=/\.(mp3|m4a|wav|aac|ogg|flac)$/i;
  const MAX_BYTES=50*1024*1024;
  const api=()=>window.LVLAdminCloud||null;
  const escapeText=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[char]));
@@ -60,7 +60,7 @@
  function makeTrackId(){
   try{return 'trk-'+crypto.randomUUID()}catch{return 'trk-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9)}
  }
- function titleFromFilename(name){return String(name||'').replace(/\\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/\\s+/g,' ').trim()||'Untitled track'}
+ function titleFromFilename(name){return String(name||'').replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim()||'Untitled track'}
 
  async function openAudioEdit(root,{file=null,track=null}={}){
   const editor=window.LVLRecordAudioEditor;
