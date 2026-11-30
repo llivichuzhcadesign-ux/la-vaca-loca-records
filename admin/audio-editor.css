@@ -1,0 +1,56 @@
+.record-audio-dialog{width:min(780px,calc(100vw - 28px));max-width:780px;max-height:min(94dvh,920px);margin:auto;padding:0;border:1px solid rgba(238,229,211,.28);border-radius:3px;background:#111110;color:var(--paper,#eee5d3);box-shadow:0 30px 110px rgba(0,0,0,.85);overflow:auto}
+.record-audio-dialog::backdrop{background:rgba(0,0,0,.82);backdrop-filter:blur(5px)}
+.record-audio-editor{padding:clamp(16px,3.5vw,30px);display:grid;gap:18px}
+.record-audio-header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding-bottom:17px;border-bottom:1px solid rgba(238,229,211,.16)}
+.record-audio-header .eyebrow,.record-audio-section-caption{margin:0;font-size:10px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:#cbae83}
+.record-audio-header h2{font-family:inherit;font-size:clamp(20px,3vw,30px);font-weight:550;line-height:1.15;letter-spacing:-.035em;margin:8px 0 0;overflow-wrap:anywhere}
+.record-audio-header button{min-height:38px;flex:none}
+.record-audio-loading{min-height:90px;margin:0;padding:24px;display:grid;place-items:center;font-size:12px;color:#c8bda9;text-align:center}
+.record-audio-loading[hidden],.record-audio-workspace[hidden]{display:none!important}
+.record-audio-workspace{display:grid;gap:23px;min-width:0}
+.record-audio-section{display:grid;gap:12px;min-width:0}
+.record-audio-wave-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.record-audio-wave-heading output{font-size:11px;font-variant-numeric:tabular-nums;color:#d2b896}
+.record-audio-wave-shell{position:relative;border:1px solid rgba(238,229,211,.19);background:#0b0b0a;overflow:hidden}
+.record-audio-wave-shell canvas{display:block;width:100%;height:clamp(112px,19vw,165px);cursor:ew-resize;touch-action:none}
+.record-audio-wave-footer{display:flex;justify-content:space-between;gap:12px;align-items:center;color:#b8ae9e;font-size:10px;font-variant-numeric:tabular-nums}
+.record-audio-trim-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.record-audio-trim-controls label{display:grid;gap:8px;min-width:0;font-size:11px;color:#eee5d3}
+.record-audio-trim-controls label>span{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.record-audio-trim-controls output,.record-audio-eq-value{font-variant-numeric:tabular-nums;color:#d4b68c;font-size:11px;white-space:nowrap}
+.record-audio-dialog input[type=range]{width:100%;min-width:0;accent-color:#d4b68c;cursor:pointer;touch-action:pan-y}
+.record-audio-dialog input[type=range]:focus-visible{outline:2px solid #d4b68c;outline-offset:3px}
+.record-audio-eq-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.record-audio-eq-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.record-audio-eq-grid label{display:grid;gap:9px;min-width:0;padding:14px 12px;border:1px solid rgba(238,229,211,.12);background:rgba(238,229,211,.025);font-size:11px}
+.record-audio-eq-grid label strong{color:#eee5d3;font-weight:800}
+.record-audio-eq-grid label small{color:#978b7b;font-size:10px}
+.record-audio-eq-value{display:block;text-align:right}
+.record-audio-controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding-top:16px;border-top:1px solid rgba(238,229,211,.15)}
+.record-audio-controls #audioEditSave{margin-left:auto}
+.record-audio-controls button{min-height:44px}
+.record-audio-footnote{font-size:11px;color:#a99c89;margin:0;line-height:1.5}
+.record-audio-status{min-height:20px;margin:0;color:#c7b8a3;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.record-audio-status[data-state=busy]{color:#d4b68c}
+.record-audio-status[data-state=success]{color:#b6d6af}
+.record-audio-status[data-state=error]{color:#f4a5a0}
+.record-audio-dialog[data-busy=true]{cursor:progress}
+.record-track-import-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.record-track-import-actions .admin-action{min-height:42px}
+.record-track-import-actions .record-track-edit-trigger{display:inline-flex;gap:7px;align-items:center}
+.record-track-edit-trigger svg{width:15px;height:15px;flex:none}
+.record-track-actions .record-track-edit-button{border-color:rgba(238,229,211,.25)}
+@media(max-width:600px){
+ .record-audio-dialog{width:calc(100vw - 12px);max-height:calc(100dvh - 20px)}
+ .record-audio-editor{padding:16px;gap:15px}
+ .record-audio-header h2{font-size:21px}
+ .record-audio-trim-controls{gap:12px}
+ .record-audio-eq-grid{gap:7px}
+ .record-audio-eq-grid label{padding:10px 7px;font-size:10px}
+ .record-audio-eq-value{font-size:10px}
+ .record-audio-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .record-audio-controls #audioEditSave{grid-column:1/-1;margin-left:0}
+ .record-audio-controls button{width:100%}
+ .record-track-import-actions .admin-action{width:100%;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){.record-audio-dialog *{scroll-behavior:auto!important}}
