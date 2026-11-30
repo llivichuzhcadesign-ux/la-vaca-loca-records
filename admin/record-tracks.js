@@ -31,6 +31,7 @@
     '<small class="record-track-file">'+escapeText(filename)+(track.size?' · '+formatBytes(track.size):'')+'</small>'+
     '<audio controls preload="none" src="'+escapeText(url)+'" aria-label="Preview '+escapeText(title)+'"></audio>'+
    '</div><div class="record-track-actions">'+
+    '<button type="button" class="admin-action secondary record-track-edit-button" data-record-track-edit="'+index+'" aria-label="Edit audio for '+escapeText(title)+'">Edit audio</button>'+
     '<button type="button" class="admin-action secondary" data-record-track-move="up" data-track-index="'+index+'" aria-label="Move track up" '+(index===0?'disabled':'')+'>↑</button>'+
     '<button type="button" class="admin-action secondary" data-record-track-move="down" data-track-index="'+index+'" aria-label="Move track down" '+(index===total-1?'disabled':'')+'>↓</button>'+
     '<button type="button" class="admin-action danger" data-record-track-remove="'+index+'">Remove</button>'+
@@ -60,6 +61,61 @@
   try{return 'trk-'+crypto.randomUUID()}catch{return 'trk-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9)}
  }
  function titleFromFilename(name){return String(name||'').replace(/\\.[^.]+$/,'').replace(/[_-]+/g,' ').replace(/\\s+/g,' ').trim()||'Untitled track'}
+
+ async function openAudioEdit(root,{file=null,track=null}={}){
+  const editor=window.LVLRecordAudioEditor;
+  if(!editor){setProgress(root,'Audio editor is unavailable. Reload the admin page.','error');return}
+  if(root.dataset.uploading==='true'){setProgress(root,'Finish the current upload before editing audio.','error');return}
+  const index=currentIndex(root),record=recordAt(index);
+  if(!record){setProgress(root,'The selected record could not be found.','error');return}
+  const name=file?.name||track?.fileName||track?.title||'track.mp3';
+  const title=track?.title||titleFromFilename(name);
+  root.querySelectorAll('audio').forEach(player=>player.pause());
+  try{
+   await editor.open({
+    file,
+    url:track?resolvedUrl(track.url):null,
+    name,title,
+    onSave:async(processed,details)=>{
+     const cloud=api();
+     if(!cloud?.cloudAdminKey?.())throw new Error('Connect Cloudflare to save the edited track.');
+     root.dataset.uploading='true';
+     root.classList.add('is-uploading');
+     const picker=root.querySelector('[data-record-track-upload]');
+     if(picker)picker.disabled=true;
+     try{
+      // Do not change a record until its newly rendered file was uploaded successfully.
+      const result=await cloud.uploadOriginalToCloudflare(processed,'records-audio');
+      const currentRecordIndex=currentIndex(root),current=recordAt(currentRecordIndex);
+      if(!current)throw new Error('This record was removed while the editor was open.');
+      const tracks=tracksFor(current);
+      const replacement=track?tracks.findIndex(item=>item.id===track.id):-1;
+      if(track&&replacement<0)throw new Error('The original track no longer exists in this record.');
+      const next={
+       ...(track||{}),
+       id:track?.id||makeTrackId(),
+       title:track?.title||titleFromFilename(name),
+       fileName:result.name||processed.name,
+       url:result.url,
+       size:Number(result.size)||processed.size,
+       type:'audio/wav',
+       provider:'cloudflare',
+       edited:{...details,editedAt:new Date().toISOString()}
+      };
+      if(replacement>=0)tracks[replacement]=next;else tracks.push(next);
+      saveTracks(currentRecordIndex,tracks);
+      renderList(root);
+      setProgress(root,track?'Edited track updated. Original recording was preserved.':'Edited track added to this record.','success');
+      cloud.showToast?.(track?'Track audio updated':'Edited track added');
+     }finally{
+      root.dataset.uploading='false';root.classList.remove('is-uploading');
+      if(picker)picker.disabled=false;
+     }
+    }
+   });
+  }catch(error){setProgress(root,error.message||'Audio editor could not open.','error')}
+ }
+
  async function uploadFiles(root,fileList){
   const files=Array.from(fileList||[]).filter(Boolean);if(!files.length)return;
   if(root.dataset.uploading==='true')return;
@@ -90,6 +146,13 @@
   if(failures.length)cloud.showToast?.(uploadedCount?summary+' Some files could not be uploaded.':'No tracks were uploaded. Check the track list for details.');
  }
  document.addEventListener('change',event=>{
+  const editInput=event.target.closest?.('[data-record-track-edit-file]');
+  if(editInput){
+   const root=editInput.closest(ROOT),file=editInput.files?.[0];
+   editInput.value='';
+   if(root&&file)openAudioEdit(root,{file});
+   return;
+  }
   const input=event.target.closest?.('[data-record-track-upload]');if(!input)return;
   const root=input.closest(ROOT);if(root)uploadFiles(root,input.files);
  });
@@ -104,6 +167,17 @@
  });
  document.addEventListener('click',event=>{
   const root=event.target.closest?.(ROOT);if(!root)return;
+  const editBefore=event.target.closest('[data-record-track-edit-select]');
+  if(editBefore){
+   root.querySelector('[data-record-track-edit-file]')?.click();
+   return;
+  }
+  const editExisting=event.target.closest('[data-record-track-edit]');
+  if(editExisting){
+   const tracks=editorTracks(root),track=tracks[Number(editExisting.dataset.recordTrackEdit)];
+   if(track)openAudioEdit(root,{track});
+   return;
+  }
   const move=event.target.closest('[data-record-track-move]');
   const remove=event.target.closest('[data-record-track-remove]');
   if(!move&&!remove)return;
