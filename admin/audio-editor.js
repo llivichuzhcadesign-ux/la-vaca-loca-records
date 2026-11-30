@@ -275,7 +275,7 @@
   if(!onSave||(!file&&!url))throw new Error('No source audio was selected.');
   const dialog=Dialog();if(!dialog)throw new Error('The audio editor is not available on this page.');
   connectEvents();
-  if(dialog.open)dialog.close();
+  if(dialog.open)throw new Error('Close the open audio editor before editing another track.');
   const id=++generation;
   const current={
    file:file||null,url:url||'',name:name||file?.name||'audio.mp3',
@@ -287,6 +287,8 @@
   };
   state=current;
   get('audioEditTitle').textContent=current.title;
+  get('audioEditSave').textContent=file?'Save & add edited track':'Replace with edited audio';
+  get('audioEditLoading').textContent='Reading and decoding audio…';
   get('audioEditLoading').hidden=false;
   get('audioEditWorkspace').hidden=true;
   setStatus('');
