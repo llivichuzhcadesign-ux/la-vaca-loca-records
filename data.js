@@ -93,7 +93,7 @@ window.SITE_CONTENT = {
     return source.map((track,index)=>{
       const url=String(track?.url||track?.path||track?.audioPreview||'').trim();
       const fileName=track?.fileName||track?.name||'';
-      const fallbackTitle=fileName?fileName.replace(/\\.[^.]+$/,'').replace(/[_-]+/g,' ').trim():'Track '+(index+1);
+      const fallbackTitle=fileName?fileName.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim():'Track '+(index+1);
       return {...track,id:track?.id||`${record.id||'record'}-track-${String(index+1).padStart(2,'0')}`,title:track?.title||fallbackTitle,url,fileName,size:Number(track?.size)||0};
     }).filter(track=>track.url);
   }
