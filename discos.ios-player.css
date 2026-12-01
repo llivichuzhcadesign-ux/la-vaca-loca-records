@@ -270,3 +270,8 @@ html.mobile-disc-view:has(body.ios-player-expanded){overflow:hidden!important}
 @media(max-height:650px){.ios-sheet-head{height:44px}.ios-sheet-controls{padding-top:3px;padding-bottom:calc(24px + env(safe-area-inset-bottom));gap:2px}.ios-transport{padding:5px 0 2px}.ios-transport #iosSheetPlay{width:52px;height:52px}.mobile-disc-view .layered-ios-player .ios-player-sheet .listening-panel h2{font-size:22px}.ios-player-sheet #recordArtist{font-size:var(--lvl-type-body)}.ios-player-sheet .record-buy strong{font-size:var(--lvl-type-card)}}
 @media(max-height:450px){.ios-player-sheet:not(.show-turntable) .ios-jacket-rail{--jacket-size:90px;min-height:110px;height:110px}.ios-sheet-controls{padding-bottom:calc(16px + env(safe-area-inset-bottom))}.ios-transport{padding:0}.ios-transport #iosSheetPlay{width:44px;height:44px}.ios-sheet-controls .deck-waveform,.ios-sheet-controls .deck-waveform canvas,.ios-sheet-controls .deck-waveform .deck-seek{height:32px}}
 
+
+/* Keep the physical deck dominant; the full tracklist remains in artwork mode and release details. */
+.ios-player-sheet.show-turntable #recordTrackList{display:none!important}
+.ios-player-sheet:not(.show-turntable) .ios-sheet-content{justify-content:safe center}
+.ios-player-sheet.show-turntable .deck-stage{touch-action:none}
