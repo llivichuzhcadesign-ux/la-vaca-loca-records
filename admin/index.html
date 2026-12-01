@@ -6,6 +6,7 @@
 <title>Admin — La Vaca Loca Records</title>
 <link rel="stylesheet" href="admin.css?v=20261126-metallic-gold-v1"><link rel="stylesheet" href="record-tracks.css?v=20261128-multitrack-v1">
 <link rel="stylesheet" href="audio-editor.css?v=20261130-v1">
+<link rel="stylesheet" href="app-icon.css?v=20261201-v1">
 </head>
 <body>
 <header class="admin-header">
@@ -41,6 +42,7 @@
     <button class="nav-item" data-panel="visitanos">Visítanos</button>
     <button class="nav-item" data-panel="archive">Archive</button>
     <button class="nav-item" data-panel="gallery">Gallery</button>
+    <button class="nav-item" data-panel="app-icon">App Icon</button>
     <button class="nav-item" data-panel="settings">Settings</button><button class="nav-item" data-panel="team" id="teamNav" hidden>Administrators</button>
     <button class="nav-item" data-panel="export">Export</button>
   </aside>
@@ -94,6 +96,77 @@
       <div class="gallery-toolbar"><input id="gallerySearch" type="search" placeholder="Search photos" aria-label="Search gallery"><button class="admin-action secondary" id="galleryRefresh" type="button">Refresh</button></div>
       <p id="galleryProgress" role="status" aria-live="polite"></p><div id="galleryFailures"></div>
       <div class="gallery-grid" id="galleryGrid"></div><button class="admin-action secondary" id="galleryMore" type="button" hidden>Load more</button>
+    </section>
+    <section class="panel" id="app-icon" aria-labelledby="appIconTitle">
+      <p class="eyebrow">INSTALLABLE WEBSITE / HOME SCREEN</p>
+      <h2 id="appIconTitle">App Icon</h2>
+      <p class="intro">Manage the icon people see when they add La Vaca Loca Records to their phone’s home screen. These images stay separate from the Gallery and do not replace the website logo.</p>
+      <div class="app-icon-workspace">
+        <div class="app-icon-editor">
+          <div class="app-icon-section-head"><strong>Icon images</strong><span>PNG, JPG or WebP</span></div>
+          <label class="app-icon-upload" id="appIconMainDrop">
+            <input id="appIconMainFile" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Choose the main home screen app icon">
+            <span class="app-icon-upload-symbol" aria-hidden="true">+</span>
+            <strong>Main icon</strong>
+            <span>Choose or drop an image for Android and the website app.</span>
+            <small id="appIconMainFileName">No new file selected</small>
+          </label>
+          <label class="app-icon-upload app-icon-upload-secondary" id="appIconIosDrop">
+            <input id="appIconIosFile" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Optional separate iPhone home screen icon">
+            <strong>iPhone icon <span class="app-icon-optional">(optional)</span></strong>
+            <span>Use a different image for iOS, or leave empty to reuse the main icon.</span>
+            <small id="appIconIosFileName">Using main icon</small>
+          </label>
+          <div class="app-icon-controls">
+            <div class="app-icon-section-head"><strong>Framing</strong><span>Square crop</span></div>
+            <label for="appIconFocusX">Horizontal position <output id="appIconFocusXValue">50%</output></label>
+            <input type="range" min="0" max="100" step="1" value="50" id="appIconFocusX">
+            <label for="appIconFocusY">Vertical position <output id="appIconFocusYValue">50%</output></label>
+            <input type="range" min="0" max="100" step="1" value="50" id="appIconFocusY">
+            <label for="appIconZoom">Zoom <output id="appIconZoomValue">100%</output></label>
+            <input type="range" min="100" max="200" step="5" value="100" id="appIconZoom">
+            <label class="app-icon-background" for="appIconBgColor"><span>Background and Android maskable padding</span><input type="color" id="appIconBgColor" value="#090907" aria-label="App icon background color"></label>
+            <button class="admin-action secondary" type="button" id="appIconResetCrop">Reset framing</button>
+          </div>
+          <div class="app-icon-actions">
+            <button class="admin-action" type="button" id="appIconPublish" disabled>Save App Icon</button>
+            <button class="admin-action secondary" type="button" id="appIconRestore">Restore default icon</button>
+          </div>
+          <p id="appIconStatus" role="status" aria-live="polite" class="app-icon-status">Checking current icon…</p>
+          <p class="app-icon-hint">Saving updates the install icon immediately for future installs. Existing home-screen icons may keep their cached image until the app is re-added.</p>
+        </div>
+        <div class="app-icon-previews">
+          <div class="app-icon-section-head"><strong>Home screen previews</strong><span id="appIconCurrentLabel">Current icon</span></div>
+          <div class="app-icon-preview-grid">
+            <div class="app-icon-preview-item">
+              <div class="app-icon-phone ios">
+                <div class="app-icon-phone-status"><span>9:41</span><span>●●●</span></div>
+                <img id="appIconPreviewIos" class="app-icon-screen-icon" alt="Preview of the iPhone installed app icon" src="/assets/brand/lvl-app-icon.svg">
+                <span>LVL Records</span>
+              </div>
+              <strong>iPhone</strong><small>180 × 180 px</small>
+            </div>
+            <div class="app-icon-preview-item">
+              <div class="app-icon-phone android">
+                <div class="app-icon-phone-status"><span>9:41</span><span>●●●</span></div>
+                <img id="appIconPreviewAndroid" class="app-icon-screen-icon" alt="Preview of the Android installed app icon" src="/assets/brand/lvl-app-icon.svg">
+                <span>LVL Records</span>
+              </div>
+              <strong>Android</strong><small>192 / 512 px</small>
+            </div>
+            <div class="app-icon-preview-item">
+              <div class="app-icon-phone maskable">
+                <div class="app-icon-phone-status"><span>9:41</span><span>●●●</span></div>
+                <img id="appIconPreviewMaskable" class="app-icon-screen-icon" alt="Preview of the Android maskable icon" src="/assets/brand/lvl-app-icon.svg">
+                <span>LVL Records</span>
+              </div>
+              <strong>Adaptive icon</strong><small>512 × 512 px</small>
+            </div>
+          </div>
+          <div class="app-icon-preview-note">Your upload becomes square PNG assets for the app manifest and iPhone Add to Home Screen. The original source is processed locally in your browser before saving to the dedicated Cloudflare icon storage.</div>
+          <a class="admin-action secondary app-icon-install-link" href="../install.html" target="_blank" rel="noopener">Open installation page</a>
+        </div>
+      </div>
     </section>
     <section class="panel" id="settings">
       <p class="eyebrow">06 / Store settings</p>
@@ -309,6 +382,7 @@ document.addEventListener('click',function(event){
 <script src="../responsive-crop.js?v=20261101-no-watermark"></script><script src="admin.js?v=20261130-audio-editor-v1"></script><script src="audio-editor.js?v=20261130-v2"></script><script src="record-tracks.js?v=20261130-audio-editor-v2"></script><script src="hero-crop.js?v=20261101-no-watermark"></script><script src="hero-drop.js?v=20261101-hero-drop"></script>
 <script src="hero-overlay.js?v=20261101-no-watermark"></script>
 <script src="gallery.js?v=gallery-only-20260929"></script>
+<script src="app-icon.js?v=20261201-v1"></script>
 <script src="audio-upload.js"></script><script src="mobile.js?v=scroll-tabs-20261023"></script><script src="team.js?v=password-recovery-20261026"></script>
 </body>
 </html>
