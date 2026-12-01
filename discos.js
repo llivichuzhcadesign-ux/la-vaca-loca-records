@@ -78,7 +78,7 @@ let isLoadingDisc=false;
 audio.volume=.7;
 
 const price=r=>(settings.currency||'$')+Number(r.price||0).toFixed(2);
-const cover=r=>window.CalendarContent.imageUrl(r.coverImage||r.media?.artwork?.url||r.media?.artwork?.path,document.baseURI);
+const cover=r=>window.CalendarContent.recordArtworkUrls(r,document.baseURI)[0]||'';
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
 function notice(text){$('playerNotice').textContent=text;const feedback=$('libraryPlaybackStatus');if(feedback)feedback.textContent=/no disponible|no se pudo|sin adelanto/i.test(text)?text:'';const status=$('iosPlaybackStatus');if(status)status.textContent=text}
