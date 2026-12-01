@@ -275,32 +275,78 @@ function setSheetMode(turntable){
  $('iosTurntableToggle').setAttribute('aria-pressed',String(turntable));$('iosTurntableToggle').setAttribute('aria-label',turntable?'Ver portada':'Ver tocadiscos');
 }
 function sheetHeights(){const height=window.visualViewport?.height||window.innerHeight;const headerHeight=document.querySelector('.editorial-header')?.getBoundingClientRect().height||62;return {compact:0,expanded:Math.max(0,height-headerHeight-8)}}
+let sheetGestureActive=false,sheetDragFrame=0,sheetDragOffset=0;
 function sizeIosSheet(height){
- const viewport=window.visualViewport;
- iosSheet.style.height=height+'px';
- iosSheet.style.setProperty('--player-height',sheetHeights().expanded+'px');
- iosSheet.style.top=((viewport?.offsetTop||0)+(viewport?.height||window.innerHeight)-8-height)+'px';
+ const viewport=window.visualViewport,expanded=sheetHeights().expanded;
+ iosSheet.style.height=expanded+'px';
+ iosSheet.style.setProperty('--player-height',expanded+'px');
+ iosSheet.style.top=((viewport?.offsetTop||0)+(viewport?.height||window.innerHeight)-8-expanded)+'px';
+ iosSheet.style.transform='translate3d(0,'+Math.max(0,expanded-height)+'px,0)';
 }
 function setSheetPosition(position){
  if(!iosSheet)return;
- sheetPosition=position;const height=sheetHeights()[position];
- iosSheet.dataset.position=position;sizeIosSheet(height);iosSheet.classList.remove('is-dragging');
+ sheetGestureActive=false;
+ if(sheetDragFrame){cancelAnimationFrame(sheetDragFrame);sheetDragFrame=0}
+ sheetPosition=position;
+ iosSheet.classList.remove('is-dragging');
+ iosSheet.dataset.position=position;
+ sizeIosSheet(sheetHeights()[position]);
  iosSheet.inert=position==='compact';iosSheet.setAttribute('aria-hidden',String(position==='compact'));
  document.body.dataset.playerPosition=position;
  syncIosPlayerScrollLock(position==='expanded');
  document.body.style.setProperty('--player-space','104px');
- const opener=document.querySelector('.mini-player-open');opener?.setAttribute('aria-expanded',String(position!=='compact'));
+ const opener=document.querySelector('.mini-player-open');opener?.setAttribute('aria-expanded',String(position==='expanded'));
  requestAnimationFrame(()=>syncDeckTimeline());
 }
 function openIosPlayer(){setSheetPosition('expanded');iosSheet.querySelector('.ios-sheet-handle').focus({preventScroll:true})}
+function sheetSnapPosition(start,offset,velocity,height){
+ const threshold=Math.min(112,height*.24);
+ if(start==='expanded')return offset>threshold||(offset>12&&velocity>.45)?'compact':'expanded';
+ return height-offset>threshold||(height-offset>12&&velocity<-.45)?'expanded':'compact';
+}
 function wireSheetDrag(target){
- let drag=null,suppressClick=false;
- target.addEventListener('pointerdown',e=>{if(e.button!==0||target.classList?.contains('mini-player-open')&&!iosDiscView)return;drag={y:e.clientY,height:sheetHeights()[sheetPosition],moved:false};target.setPointerCapture(e.pointerId)});
- target.addEventListener('pointermove',e=>{if(!drag)return;const delta=drag.y-e.clientY;if(Math.abs(delta)>6)drag.moved=true;if(!drag.moved)return;iosSheet.classList.add('is-dragging');iosSheet.inert=false;iosSheet.setAttribute('aria-hidden','false');sizeIosSheet(Math.max(0,Math.min(sheetHeights().expanded,drag.height+delta)))});
- const finish=e=>{if(!drag)return;const moved=drag.moved;const height=drag.height+drag.y-e.clientY;drag=null;if(moved){suppressClick=true;const heights=sheetHeights();const next=Object.keys(heights).reduce((a,b)=>Math.abs(heights[a]-height)<Math.abs(heights[b]-height)?a:b);setSheetPosition(next);setTimeout(()=>{suppressClick=false},0)}};
- target.addEventListener('pointerup',finish);
- target.addEventListener('pointercancel',()=>{drag=null;setSheetPosition(sheetPosition)});target.addEventListener('lostpointercapture',()=>{if(drag){drag=null;setSheetPosition(sheetPosition)}});
- target.addEventListener('click',e=>{if(suppressClick){e.preventDefault();e.stopImmediatePropagation()}},true);
+ let drag=null,suppressUntil=0;
+ target.addEventListener('pointerdown',e=>{
+  if(e.button!==0||e.isPrimary===false||target.classList?.contains('mini-player-open')&&!iosDiscView)return;
+  const height=sheetHeights().expanded,now=performance.now();
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,height,start:sheetPosition,offset:sheetPosition==='expanded'?0:height,lastY:e.clientY,lastAt:now,velocity:0,moved:false};
+ });
+ target.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const dy=e.clientY-drag.y,dx=e.clientX-drag.x;
+  if(!drag.moved){
+   if(Math.abs(dx)>9&&Math.abs(dx)>Math.abs(dy)){drag=null;return}
+   if(Math.abs(dy)<7)return;
+   drag.moved=true;sheetGestureActive=true;
+   target.setPointerCapture?.(e.pointerId);
+   iosSheet.classList.add('is-dragging');iosSheet.inert=false;iosSheet.setAttribute('aria-hidden','false');
+   syncIosPlayerScrollLock(true);
+  }
+  const now=performance.now(),dt=now-drag.lastAt;
+  if(dt>0){drag.velocity=(e.clientY-drag.lastY)/dt;drag.lastY=e.clientY;drag.lastAt=now}
+  const startOffset=drag.start==='expanded'?0:drag.height;
+  drag.offset=Math.max(0,Math.min(drag.height,startOffset+dy));
+  sheetDragOffset=drag.offset;
+  if(!sheetDragFrame)sheetDragFrame=requestAnimationFrame(()=>{sheetDragFrame=0;iosSheet.style.transform='translate3d(0,'+sheetDragOffset+'px,0)'});
+ });
+ const finish=(e,cancelled=false)=>{
+  if(!drag||e&&e.pointerId!==undefined&&e.pointerId!==drag.id)return;
+  const d=drag;drag=null;
+  if(!d.moved)return;
+  suppressUntil=performance.now()+350;
+  const velocity=performance.now()-d.lastAt>90?0:d.velocity;
+  const next=cancelled?d.start:sheetSnapPosition(d.start,d.offset,velocity,d.height);
+  if(sheetDragFrame){cancelAnimationFrame(sheetDragFrame);sheetDragFrame=0}
+  iosSheet.style.transform='translate3d(0,'+d.offset+'px,0)';
+  // Commit the last drag frame before restoring the CSS transition.
+  void iosSheet.offsetHeight;
+  setSheetPosition(next);
+  if(next==='compact')document.querySelector('.mini-player-open')?.focus({preventScroll:true});
+ };
+ target.addEventListener('pointerup',e=>finish(e));
+ target.addEventListener('pointercancel',e=>finish(e,true));
+ target.addEventListener('lostpointercapture',e=>finish(e,true));
+ target.addEventListener('click',e=>{if(performance.now()<suppressUntil&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation()}},true);
 }
 document.querySelectorAll('[data-disc-view]').forEach(button=>button.addEventListener('click',()=>{if(button.dataset.discView==='player'&&!iosDiscView)setDiscView(discView==='player'?'library':'player');else if(button.dataset.discView==='player'&&sheetPosition==='expanded'&&sheetTurntable)setSheetPosition('compact');else setDiscView(button.dataset.discView);renderGallery()}));
 $('libraryPlayerPlay').onclick=()=>deckPlay?.click();
@@ -328,10 +374,10 @@ miniPlayer.append(transport);desktopToggle.innerHTML=turntableToggle.innerHTML;d
 const miniPlay=$('libraryPlayerPlay');
 wireSheetDrag(iosSheet.querySelector('.ios-sheet-handle'));
 let sheetResizeFrame=0;
-const resizeSheet=()=>{if(iosDiscView&&!sheetResizeFrame)sheetResizeFrame=requestAnimationFrame(()=>{sheetResizeFrame=0;if(iosDiscView)setSheetPosition(sheetPosition)})};
+const resizeSheet=()=>{if(iosDiscView&&!sheetGestureActive&&!sheetResizeFrame)sheetResizeFrame=requestAnimationFrame(()=>{sheetResizeFrame=0;if(iosDiscView&&!sheetGestureActive)sizeIosSheet(sheetHeights()[sheetPosition])})};
 window.visualViewport?.addEventListener('resize',resizeSheet);window.visualViewport?.addEventListener('scroll',resizeSheet);
 window.addEventListener('resize',resizeSheet);
-const fitDeck=()=>{if(!sheetTurntable||sheetPosition==='compact')return;const stage=$('deckStage'),box=timelineDeck.getBoundingClientRect();const width=Math.max(0,Math.min(box.width-24,(box.height-12)*1.15,480));stage.style.width=width+'px';stage.style.height=(width/1.15)+'px'};
+const fitDeck=()=>{if(!sheetTurntable||sheetPosition==='compact'&&!sheetGestureActive)return;const stage=$('deckStage'),box=timelineDeck.getBoundingClientRect();const width=Math.max(0,Math.min(box.width-24,(box.height-12)*1.15,480));stage.style.width=width+'px';stage.style.height=(width/1.15)+'px'};
  if(window.ResizeObserver)new ResizeObserver(fitDeck).observe(timelineDeck);
  iosSheet.addEventListener('transitionend',fitDeck);
 buildIosJackets();
