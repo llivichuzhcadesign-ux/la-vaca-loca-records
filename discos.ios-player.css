@@ -320,3 +320,12 @@ html.mobile-disc-view:has(body.ios-player-expanded){overflow:hidden!important}
  .mobile-disc-view .layered-ios-player .ios-player-sheet.show-turntable .listening-panel{grid-row:1;grid-column:2;margin:0;padding:6px 12px!important;border-radius:12px}
  .ios-player-sheet.show-turntable .listening-panel::before{display:none}
 }
+
+/* Stable-size compositor sheet: gestures translate the entire player, never resize its contents. */
+.ios-player-sheet{bottom:auto;transition:transform .34s cubic-bezier(.22,.75,.23,1),visibility 0s linear .34s;will-change:transform;overflow:hidden}
+.ios-player-sheet[data-position="expanded"]{transition:transform .34s cubic-bezier(.22,.75,.23,1),visibility 0s;visibility:visible}
+.ios-player-sheet.is-dragging{transition:none!important;visibility:visible}
+.ios-player-sheet[data-position="compact"]:not(.is-dragging){pointer-events:none}
+.ios-sheet-handle{touch-action:none}
+.ios-player-sheet.is-dragging .listening-panel::before{-webkit-backdrop-filter:none;backdrop-filter:none}
+@media(prefers-reduced-motion:reduce){.ios-player-sheet,.ios-player-sheet[data-position="expanded"]{transition:none}}
