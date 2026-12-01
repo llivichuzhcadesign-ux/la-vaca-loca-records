@@ -703,6 +703,7 @@ document.addEventListener('click',e=>{
 window.LVLAdminCloud={
   uploadOriginalToCloudflare,
   cloudAdminKey,
+  getRole:()=>cloudState.role,
   saveDraft,
   setValue,
   getValue,
