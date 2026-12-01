@@ -107,7 +107,7 @@ body[data-page="discos"] .cover-title,body[data-page="discos"] .fallback-type,bo
 .library-page-heading h1{margin:0;color:#eee3cf;font-size:30px;line-height:1.15;font-weight:650;letter-spacing:-.035em;outline:none}
 #libraryBack{border:0;background:none;color:#c5bea7;padding:0 0 14px;min-height:32px;font-size:var(--lvl-type-control)}
 .expanded-library .library-disc-detail:not([hidden]){display:block}
-.expanded-library.library-detail-open .library-playlists,.expanded-library.library-collection-open .library-playlists,.expanded-library.library-detail-open .library-toolbar,.expanded-library.library-detail-open .disc-gallery{display:none!important}
+.expanded-library.library-detail-open .library-playlists,.expanded-library.library-collection-open .library-playlists,.expanded-library.library-detail-open .library-toolbar{display:none!important}
 .expanded-library.library-home .library-label{display:none}
 .expanded-library .sleeve-art{border-radius:7px;box-shadow:0 4px 12px #0003}
 .expanded-library .sleeve-meta strong{font-weight:500;line-height:1.4}
@@ -320,9 +320,18 @@ body:not(.layered-ios-player) .library-mini-player .deck-time{font-size:10px;col
 .library-disc-information dl{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
 .library-disc-information dd{overflow-wrap:anywhere}
 .library-disc-buttons #libraryDiscTurntable{color:var(--lvl-muted)}
-.expanded-library.library-detail-open:not(.catalogue-empty) .library-column .library-toolbar{display:flex!important}
+/* Continue browsing below the release details, without a second search surface. */
+.expanded-library.library-detail-open .library-column .library-toolbar{display:none!important}
+.expanded-library.library-detail-open .library-column .disc-gallery{display:grid;align-items:start}
+.expanded-library.library-detail-open .disc-gallery:empty{display:none}
+.library-continue-heading{grid-column:1/-1;font-size:var(--lvl-type-subhead);font-weight:600;line-height:1.3;margin:0;padding:20px 0 0;border-top:1px solid #dcccaa20}
+@media(min-width:1024px){
+ .expanded-library.library-detail-open .library-page-heading{padding-right:32px}
+ .expanded-library.library-detail-open .library-disc-detail{grid-row:2;padding-bottom:20px}
+ .expanded-library.library-detail-open .library-column .disc-gallery{grid-row:3}
+}
 @media(max-width:1023px){
- .expanded-library.library-detail-open:not(.catalogue-empty) .library-column .library-toolbar{display:block!important}
+ .expanded-library.library-detail-open .library-disc-detail{padding-bottom:20px}
 }
 @media(max-width:479px){
  .library-disc-purchase{display:grid;grid-template-columns:1fr auto;align-items:center}
