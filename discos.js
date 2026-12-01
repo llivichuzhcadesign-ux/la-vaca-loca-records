@@ -931,6 +931,52 @@ audio.addEventListener('error',()=>{
   notice('Adelanto no disponible.');
 });
 
+// Native Now Playing: share the real audio selection, never the browsed jacket.
+const nativeSession=navigator.mediaSession;
+let nativeMetadataKey='';
+let nativeSessionStarted=false;
+function nativeAction(name,handler){
+ if(!nativeSession)return;
+ try{nativeSession.setActionHandler(name,handler)}catch{}
+}
+function syncNativePosition(){
+ if(!nativeSessionStarted||!nativeSession||!Number.isFinite(audio.duration)||audio.duration<=0)return;
+ try{nativeSession.setPositionState({duration:audio.duration,position:Math.max(0,Math.min(audio.duration,audio.currentTime||0)),playbackRate:audio.playbackRate||1})}catch{}
+}
+function syncNativeSession(){
+ if(!nativeSession||!selected||!nativeSessionStarted)return;
+ const track=recordTracks(selected)[selectedTrackIndex];
+ const artwork=window.CalendarContent.recordArtworkUrls(selected,document.baseURI).filter(src=>/^https?:/i.test(src));
+ const key=JSON.stringify([selected.id,selectedTrackIndex,track?.title,selected.artist,selected.title,artwork]);
+ if(key!==nativeMetadataKey&&typeof MediaMetadata!=='undefined'){
+  try{
+   nativeSession.metadata=new MediaMetadata({
+    title:track?.title||selected.title||'La Vaca Loca Records',
+    artist:selected.artist||'La Vaca Loca Records',
+    album:selected.title||'La Vaca Loca Records',
+    artwork:artwork.map(src=>({src}))
+   });
+   nativeMetadataKey=key;
+  }catch{}
+ }
+ try{nativeSession.playbackState=audio.paused||audio.ended?'paused':'playing'}catch{}
+ nativeAction('play',()=>{if(audio.paused||audio.ended)togglePlayback()});
+ nativeAction('pause',()=>audio.pause());
+ nativeAction('previoustrack',playbackStepTarget(-1)?()=>stepPlayback(-1):null);
+ nativeAction('nexttrack',playbackStepTarget(1)?()=>stepPlayback(1):null);
+ const seekable=Number.isFinite(audio.duration)&&audio.duration>0;
+ const nativeSeek=value=>{if(Number.isFinite(value)&&Number.isFinite(audio.duration)&&audio.duration>0){audio.currentTime=Math.max(0,Math.min(audio.duration,value));syncNativePosition()}};
+ nativeAction('seekto',seekable?details=>nativeSeek(details.seekTime):null);
+ nativeAction('seekbackward',seekable?details=>nativeSeek(audio.currentTime-(details.seekOffset||10)):null);
+ nativeAction('seekforward',seekable?details=>nativeSeek(audio.currentTime+(details.seekOffset||10)):null);
+ syncNativePosition();
+}
+audio.addEventListener('play',()=>{nativeSessionStarted=true;syncNativeSession()});
+for(const event of ['playing','pause','ended','loadedmetadata','durationchange','error','emptied']){
+ audio.addEventListener(event,syncNativeSession);
+}
+for(const event of ['timeupdate','seeked','ratechange'])audio.addEventListener(event,syncNativePosition);
+
 function syncDeckTimeline(){
   const duration=Number.isFinite(audio.duration)&&audio.duration>0?audio.duration:0;
   const current=Number.isFinite(audio.currentTime)?audio.currentTime:0;
