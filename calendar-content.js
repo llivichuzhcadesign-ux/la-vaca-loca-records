@@ -6,11 +6,23 @@
     if(/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(s))return s;
     try{const u=new URL(s,base||'https://example.invalid/');return s&&['https:','http:'].includes(u.protocol)?u.href:'';}catch{return '';}
   }
+  function recordArtworkUrls(record,base){
+    const art=record?.media?.artwork;
+    return [...new Set([art?.url,record?.coverImage,art?.path].map(value=>imageUrl(value,base)).filter(Boolean))];
+  }
+  function loadRecordArtwork(img,record,base){
+    const urls=recordArtworkUrls(record,base);
+    let index=0;
+    const fail=()=>{if(index<urls.length){img.src=urls[index++];}else{img.remove();}};
+    img.onerror=fail;
+    img.onload=()=>{if(img.naturalWidth<2||img.naturalHeight<2)fail();else img.classList.add('is-loaded');};
+    fail();
+  }
   function dateInput(value){const m=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(value||'');return m?m[3]+'-'+m[2]+'-'+m[1]:'';}
   function storedDate(value){return /^\d{4}-\d{2}-\d{2}$/.test(value)?value.split('-').reverse().join('.'):'Próximo anuncio';}
   function visibleEvent(e){return !e.hideFromPublic&&!['draft','hidden'].includes(String(e.status||'').toLowerCase());}
   function artwork(settings){const c=settings?.calendar||{};return {image:c.image===undefined?defaultImage:c.image,alt:c.imageAlt||'Imagen del calendario de La Vaca Loca',showTitle:c.showTitle!==false};}
-  const api={imageUrl,dateInput,storedDate,visibleEvent,artwork};
+  const api={imageUrl,recordArtworkUrls,loadRecordArtwork,dateInput,storedDate,visibleEvent,artwork};
   if(typeof module!=='undefined')module.exports=api;
   root.CalendarContent=api;
   if(typeof document==='undefined')return;
