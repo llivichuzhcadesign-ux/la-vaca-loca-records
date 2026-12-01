@@ -569,7 +569,10 @@ function renderGallery(){
 
   $('resultCount').textContent=results.length+(results.length===1?' disco':' discos');
   syncLibraryPage();
-  if(records.length&&discView==='library'&&libraryPage.type==='home'&&!$('recordSearch').value){
+  if(libraryPage.type==='disc'&&discView==='library'){
+    const remaining=records.filter(record=>record.id!==libraryPage.record.id);
+    gallery.innerHTML=remaining.length?'<h2 class="library-continue-heading">Sigue explorando</h2>'+libraryRecordCards(remaining):'';
+  }else if(records.length&&discView==='library'&&libraryPage.type==='home'&&!$('recordSearch').value){
     const shelf=(title,items,genre='')=>'<section class="record-shelf"><div class="record-shelf-heading"><h2>'+escape(title)+'</h2><button type="button" data-open-collection="'+escape(genre)+'">Ver todos <span aria-hidden="true">›</span></button></div><div class="record-shelf-row">'+libraryRecordCards(items)+'</div></section>';
     gallery.innerHTML=shelf('Discos',records);
     gallery.querySelectorAll('[data-open-collection]').forEach(button=>button.onclick=()=>openLibraryCollection('all',button.dataset.openCollection));
@@ -1030,7 +1033,7 @@ function renderLibraryDisc(r){
  $('libraryDiscDetail').querySelectorAll('img').forEach(img=>img.onerror=()=>img.remove());
  $('libraryArtworkOpen').onclick=()=>{resetArtworkZoom();$('artworkCaption').textContent=r.artist+' — '+r.title;$('artworkFull').src=cover(r);$('artworkFull').alt='Portada de '+r.title;artworkDialog.showModal()};
  $('libraryListeningContext').onclick=()=>{if(selected)navigateLibrary({type:'disc',record:selected})};
- $('libraryDiscPlay').onclick=()=>{playRecordPreview(r);$('libraryDiscPlay')?.focus({preventScroll:true})};
+ $('libraryDiscPlay').onclick=()=>{if(r===selected)togglePlayback();else playRecordTrack(r,0);$('libraryDiscPlay')?.focus({preventScroll:true})};
  $('libraryDiscTurntable').onclick=()=>{if(iosDiscView){browseIosRecord(r);setDiscView('player')}else{setDiscView('player');stageFromLibrary(r)}};
  $('libraryDiscLike').onclick=()=>{const ids=new Set(storedIds('lvl-liked-discs'));ids.has(r.id)?ids.delete(r.id):ids.add(r.id);localStorage.setItem('lvl-liked-discs',JSON.stringify([...ids]));renderGallery();if(pendingRecord||selected)syncRecordActions(pendingRecord||selected);$('libraryDiscLike').focus()};
  syncLibraryPurchase(r);
