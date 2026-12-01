@@ -663,7 +663,9 @@ function mountRecord(r,focusView=false,infoReady=false){
   }
   syncSleeveReadyState();
 
-  renderGallery();
+  // Playback selection does not change the catalogue. Keep its DOM and scroll position intact.
+  syncLibraryCardStates();
+  syncLibraryDiscPlayback();
   if(focusView)focusRecordView(true);
 }
 
