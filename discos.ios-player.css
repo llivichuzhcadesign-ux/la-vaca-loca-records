@@ -271,7 +271,52 @@ html.mobile-disc-view:has(body.ios-player-expanded){overflow:hidden!important}
 @media(max-height:450px){.ios-player-sheet:not(.show-turntable) .ios-jacket-rail{--jacket-size:90px;min-height:110px;height:110px}.ios-sheet-controls{padding-bottom:calc(16px + env(safe-area-inset-bottom))}.ios-transport{padding:0}.ios-transport #iosSheetPlay{width:44px;height:44px}.ios-sheet-controls .deck-waveform,.ios-sheet-controls .deck-waveform canvas,.ios-sheet-controls .deck-waveform .deck-seek{height:32px}}
 
 
-/* Keep the physical deck dominant; the full tracklist remains in artwork mode and release details. */
-.ios-player-sheet.show-turntable #recordTrackList{display:none!important}
+/* Mobile listening room: a stable deck above a softly blended information surface.
+   The content scrolls as one surface; transport stays outside it. */
 .ios-player-sheet:not(.show-turntable) .ios-sheet-content{justify-content:safe center}
+.ios-player-sheet.show-turntable .ios-sheet-content{
+ display:grid;grid-template-columns:minmax(0,1fr);
+ grid-template-rows:auto auto auto;align-content:start;gap:0;
+ overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;
+ -webkit-overflow-scrolling:touch;
+}
+.ios-player-sheet.show-turntable .ios-jacket-rail{grid-row:1;grid-column:1;--jacket-size:52px;height:64px;min-height:64px}
+.mobile-disc-view .layered-ios-player .ios-player-sheet.show-turntable .deck-area{
+ grid-row:2;grid-column:1;height:clamp(230px,78vw,430px);min-height:230px;
+ padding:0 10px 8px;position:relative;z-index:0;
+}
 .ios-player-sheet.show-turntable .deck-stage{touch-action:none}
+.mobile-disc-view .layered-ios-player .ios-player-sheet.show-turntable .listening-panel{
+ grid-row:3;grid-column:1;align-self:start;position:relative;z-index:1;
+ width:100%;box-sizing:border-box;min-width:0;height:auto;max-height:none;
+ margin:-8px 0 0;padding:12px 20px 14px!important;overflow:visible;
+ background:linear-gradient(180deg,rgba(28,23,20,.38),rgba(24,22,19,.86) 40px,rgba(24,22,19,.96) 100%);
+ border-radius:18px 18px 0 0;border:0;
+}
+.ios-player-sheet.show-turntable .listening-panel::before{
+ content:"";position:absolute;left:0;right:0;top:-14px;height:14px;
+ background:linear-gradient(180deg,transparent,rgba(28,23,20,.38));
+ -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+ -webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000);
+ pointer-events:none;
+}
+.ios-player-sheet.show-turntable .listening-panel::after{display:none}
+.ios-player-sheet.show-turntable .selected-record{display:block}
+.ios-player-sheet.show-turntable .selected-record-copy{width:100%}
+.mobile-disc-view .layered-ios-player .ios-player-sheet.show-turntable .listening-panel h2{font-size:clamp(19px,5vw,25px);margin-bottom:3px}
+.ios-player-sheet.show-turntable #recordTrackList{margin:12px 0 0;max-width:none;width:100%}
+.ios-player-sheet.show-turntable .record-track-list-heading{padding-bottom:5px}
+.ios-player-sheet.show-turntable .record-track-public-row{min-height:44px;grid-template-columns:22px minmax(0,1fr) 24px;gap:8px;padding:5px 3px}
+.ios-player-sheet.show-turntable .record-track-public-title{font-size:var(--lvl-type-meta,.8125rem)}
+.ios-player-sheet.show-turntable .ios-sheet-controls{flex:none;padding-top:5px;padding-bottom:calc(12px + env(safe-area-inset-bottom));gap:3px}
+.ios-player-sheet.show-turntable .ios-transport{padding:4px 0 0}
+@media(min-width:700px) and (min-height:451px){
+ .mobile-disc-view .layered-ios-player .ios-player-sheet.show-turntable .deck-area{height:clamp(300px,48vh,430px)}
+ .mobile-disc-view .layered-ios-player .ios-player-sheet.show-turntable .listening-panel{padding-inline:32px!important}
+}
+@media(max-height:450px) and (orientation:landscape){
+ .ios-player-sheet.show-turntable .ios-sheet-content{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto;align-items:start}
+ .mobile-disc-view .layered-ios-player .ios-player-sheet.show-turntable .deck-area{grid-row:1;grid-column:1;height:clamp(150px,55vh,250px);min-height:150px;position:sticky;top:0}
+ .mobile-disc-view .layered-ios-player .ios-player-sheet.show-turntable .listening-panel{grid-row:1;grid-column:2;margin:0;padding:6px 12px!important;border-radius:12px}
+ .ios-player-sheet.show-turntable .listening-panel::before{display:none}
+}
