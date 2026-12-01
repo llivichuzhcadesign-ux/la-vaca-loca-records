@@ -12,6 +12,7 @@
  const outputs={x:$('appIconFocusXValue'),y:$('appIconFocusYValue'),zoom:$('appIconZoomValue')};
  const imgs={ios:$('appIconPreviewIos'),android:$('appIconPreviewAndroid'),maskable:$('appIconPreviewMaskable')};
  const getConnected=()=>!!window.LVLAdminCloud?.cloudAdminKey?.();
+ const canManage=()=>getConnected()&&window.LVLAdminCloud?.getRole?.()!=='editor';
  let main=null,ios=null,custom=false,currentVersion=null,busy=false,renderQueued=false;
  const maxSource=8*1024*1024;
  const clamp=(v,min,max)=>Math.min(max,Math.max(min,Number(v)||0));
@@ -20,8 +21,8 @@
  }
  function setBusy(value){
   busy=value;
-  $('appIconPublish').disabled=value||!main;
-  $('appIconRestore').disabled=value;
+  $('appIconPublish').disabled=value||!main||!canManage();
+  $('appIconRestore').disabled=value||!canManage();
   [mainInput,iosInput,...Object.values(inputs),$('appIconResetCrop')].forEach(el=>el.disabled=value);
  }
  function params(){
@@ -35,7 +36,7 @@
  function setFileLabel(){
   $('appIconMainFileName').textContent=main?.name||'No new file selected';
   $('appIconIosFileName').textContent=ios?.name||'Using main icon';
-  $('appIconPublish').disabled=busy||!main;
+  $('appIconPublish').disabled=busy||!main||!canManage();
  }
  function draw(image,size,maskable=false){
   const canvas=document.createElement('canvas');
@@ -84,7 +85,7 @@
   requestAnimationFrame(()=>{renderQueued=false;try{preview()}catch(error){status(error.message,'error')}});
  }
  async function decodeFile(file){
-  if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type))throw new Error('Choose a PNG, JPG or WebP image.');
+  if(!file||(!/^image\/(png|jpe?g|webp|heic|heif|avif)$/i.test(file.type)&&!/\.(png|jpe?g|webp|heic|heif|avif)$/i.test(file.name)))throw new Error('Choose a PNG, JPG, WebP or compatible phone image.');
   if(file.size>maxSource)throw new Error('Choose an image under 8 MB.');
   if(!file.size)throw new Error('The image is empty.');
   const url=URL.createObjectURL(file);
@@ -128,7 +129,7 @@
  async function save(){
   if(busy)return;
   if(!main){status('Choose a main icon first.','error');return}
-  if(!getConnected()){status('Sign in to Cloudflare Admin with media publishing access to save an icon.','error');return}
+  if(!canManage()){status('Only owners and administrators can change the app icon.','error');return}
   setBusy(true);status('Preparing 180, 192 and 512 pixel icons…','busy');
   try{
    const form=new FormData();
@@ -152,6 +153,7 @@
  }
  async function restore(){
   if(busy)return;
+  if(!canManage()){status('Only owners and administrators can restore the app icon.','error');return}
   if(!confirm('Restore the built-in app icon for future home-screen installations?'))return;
   setBusy(true);status('Restoring the built-in app icon…','busy');
   try{
