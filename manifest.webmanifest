@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "La Vaca Loca Records",
+  "short_name": "LVL Records",
+  "lang": "es",
+  "description": "Discos, sonido, sesiones y cultura desde Gualaceo, Ecuador.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#090907",
+  "theme_color": "#090907",
+  "icons": [
+    {
+      "src": "/assets/brand/lvl-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
