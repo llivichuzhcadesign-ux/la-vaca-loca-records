@@ -522,17 +522,12 @@ function renderRecordPreview(){
  grid.innerHTML=records.map((r,index)=>{
   const title=escapeText(r.title||'Sin título'),artist=escapeText(r.artist||'');
   return '<a class="home-record-card" href="'+escapeText(homepageRecordHref(r))+'" aria-label="Explorar '+escapeText([r.artist,r.title].filter(Boolean).join(' — '))+'">'+
-    '<span class="home-record-cover" style="--home-cover-color:'+colors[index%colors.length]+'"><span class="home-record-fallback" aria-hidden="true"><strong>'+title+'</strong><small>'+artist+'</small></span><img alt="" loading="lazy" decoding="async" hidden></span>'+
+    '<span class="home-record-cover" style="--home-cover-color:'+colors[index%colors.length]+'"><span class="home-record-fallback" aria-hidden="true"><strong>'+title+'</strong><small>'+artist+'</small></span><img alt="" width="400" height="400" loading="eager"></span>'+
     '<span class="home-record-meta"><strong>'+title+'</strong><small>'+artist+'</small></span></a>';
  }).join('');
  grid.querySelectorAll('.home-record-card').forEach((card,index)=>{
   const record=records[index],img=card.querySelector('img');
-  const source=record.media?.artwork?.url||record.coverImage||record.media?.artwork?.path||'';
-  const url=source&&window.CalendarContent?.imageUrl(source,document.baseURI);
-  if(!url)return;
-  img.onload=()=>{if(img.naturalWidth>1&&img.naturalHeight>1)img.hidden=false};
-  img.onerror=()=>{img.hidden=true};
-  img.src=url;if(img.complete&&img.naturalWidth>1&&img.naturalHeight>1)img.hidden=false;
+  window.CalendarContent.loadRecordArtwork(img,record,document.baseURI);
  });
 }
 function addToCart(id){const r=getRecord(id);if(!r||r.stock===0)return;state.cart.push(r);renderCart();openCart()}
