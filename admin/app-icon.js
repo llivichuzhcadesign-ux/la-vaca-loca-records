@@ -176,6 +176,10 @@
    custom=!!data.custom;currentVersion=data.version||null;displayCurrent();
    status(custom?'Custom app icon active'+(data.updatedAt?' · Last updated '+new Date(data.updatedAt).toLocaleString():'')+'.':'Built-in app icon active.');
   }catch(error){status(error.message,'error')}
+  finally{
+   setFileLabel();
+   $('appIconRestore').disabled=busy||!canManage();
+  }
  }
  hookDrop($('appIconMainDrop'),mainInput,'main');
  hookDrop($('appIconIosDrop'),iosInput,'ios');
