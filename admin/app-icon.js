@@ -46,7 +46,7 @@
   ctx.fillStyle=bg;ctx.fillRect(0,0,size,size);
   if(!image)return canvas;
   // An adaptive Android icon keeps its important content inside the safe area.
-  const inset=maskable?size*.16:0;
+  const inset=maskable?size*.22:0;
   const target=size-inset*2;
   const sw=image.naturalWidth||image.width,sh=image.naturalHeight||image.height;
   const scale=Math.max(target/sw,target/sh)*zoom;
@@ -170,6 +170,7 @@
    const response=await fetch('../api/admin/app-icon',{cache:'no-store'});
    const data=await response.json().catch(()=>null);
    if(!response.ok||!data?.ok)throw new Error(data?.error||'Unable to read the current app icon.');
+   if(main||ios)return; // Preserve a newly selected local image while a status request finishes.
    custom=!!data.custom;currentVersion=data.version||null;displayCurrent();
    status(custom?'Custom app icon active'+(data.updatedAt?' · Last updated '+new Date(data.updatedAt).toLocaleString():'')+'.':'Built-in app icon active.');
   }catch(error){status(error.message,'error')}
