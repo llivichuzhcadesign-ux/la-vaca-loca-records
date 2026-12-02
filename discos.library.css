@@ -115,7 +115,7 @@ body[data-page="discos"] .cover-title,body[data-page="discos"] .fallback-type,bo
 .expanded-library .sleeve-footer{margin-top:5px}
 .expanded-library .sleeve-detail{font-size:var(--lvl-type-meta);text-transform:none;letter-spacing:0}
 .expanded-library .sleeve-price{font-size:var(--lvl-type-meta)}
-.expanded-library.library-home .library-column .disc-gallery{display:block}
+.expanded-library.library-home .library-column .disc-gallery{display:grid}
 .record-shelf{min-width:0;margin-bottom:30px}
 .record-shelf-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:14px}
 .record-shelf-heading h2{font-size:var(--lvl-type-subhead);letter-spacing:-.025em;margin:0;font-weight:600}

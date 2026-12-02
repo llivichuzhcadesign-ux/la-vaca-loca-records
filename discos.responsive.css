@@ -188,3 +188,25 @@ html:not(.mobile-disc-view) body[data-page="discos"]:not(.catalogue-empty) #cont
  .expanded-library .record-shelf-row .record-tile{flex-basis:clamp(190px,12vw,240px)}
  .expanded-library .library-cover-card{flex-basis:clamp(190px,12vw,240px);max-width:240px}
 }
+
+/* All public record lists use one wrapping grid, sized to the actual library column.
+   The expanded player's jacket rail remains independently swipeable. */
+body[data-page="discos"]:not(.catalogue-empty) #discGallery{
+ display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))!important;
+ min-width:0;max-width:100%;box-sizing:border-box;
+ gap:clamp(18px,2.2vw,30px) clamp(12px,2vw,26px);align-items:start;
+ overflow-x:hidden;
+}
+body[data-page="discos"]:not(.catalogue-empty) #discGallery:empty{display:none}
+#discGallery>.library-empty,#discGallery>.library-continue-heading{grid-column:1/-1}
+#discGallery>.record-tile{min-width:0;max-width:none;width:100%}
+@media(max-width:479px){
+ body[data-page="discos"]:not(.catalogue-empty) #discGallery{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px 12px;
+ }
+}
+@media(min-width:480px) and (max-width:1023px){
+ body[data-page="discos"]:not(.catalogue-empty) #discGallery{
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),1fr))!important;
+ }
+}

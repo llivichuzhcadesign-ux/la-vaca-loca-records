@@ -618,10 +618,6 @@ function renderGallery(){
   if(libraryPage.type==='disc'&&discView==='library'){
     const remaining=records.filter(record=>record.id!==libraryPage.record.id);
     gallery.innerHTML=remaining.length?'<h2 class="library-continue-heading">Sigue explorando</h2>'+libraryRecordCards(remaining):'';
-  }else if(records.length&&discView==='library'&&libraryPage.type==='home'&&!$('recordSearch').value){
-    const shelf=(title,items,genre='')=>'<section class="record-shelf"><div class="record-shelf-heading"><h2>'+escape(title)+'</h2><button type="button" data-open-collection="'+escape(genre)+'">Ver todos <span aria-hidden="true">›</span></button></div><div class="record-shelf-row">'+libraryRecordCards(items)+'</div></section>';
-    gallery.innerHTML=shelf('Discos',records);
-    gallery.querySelectorAll('[data-open-collection]').forEach(button=>button.onclick=()=>openLibraryCollection('all',button.dataset.openCollection));
   }else{
     const searching=!!$('recordSearch').value.trim();
     const emptyFavorites=libraryScope==='liked'&&!storedIds('lvl-liked-discs').length;
@@ -1167,7 +1163,7 @@ function syncLibraryCardStates(){
 function wireLibraryShelves(){
  if(!libraryShelfObserver&&window.ResizeObserver)libraryShelfObserver=new ResizeObserver(entries=>entries.forEach(entry=>entry.target.updateShelfControls?.()));
  libraryShelfObserver?.disconnect();
- document.querySelectorAll('.library-cover-row,.record-shelf-row').forEach(row=>{
+ document.querySelectorAll('.library-cover-row').forEach(row=>{
   const heading=row.previousElementSibling;if(!heading)return;
   if(!row.updateShelfControls){
    const controls=document.createElement('span');controls.className='shelf-controls';
