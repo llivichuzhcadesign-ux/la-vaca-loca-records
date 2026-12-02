@@ -270,6 +270,7 @@ function setDiscView(view){
 }
 function setSheetMode(turntable){
  sheetTurntable=turntable;iosSheet.classList.toggle('show-turntable',turntable);
+ if(!turntable&&sheetPosition==='expanded'&&selected){updateSelectedInfo(selected,true);centerPlayingJacket(selected,false)}
  iosSheet.querySelector('.ios-sheet-controls').prepend(playbackTimeline);
  requestAnimationFrame(()=>syncDeckTimeline());
  $('iosTurntableToggle').setAttribute('aria-pressed',String(turntable));$('iosTurntableToggle').setAttribute('aria-label',turntable?'Ver portada':'Ver tocadiscos');
@@ -298,7 +299,7 @@ function setSheetPosition(position){
  const opener=document.querySelector('.mini-player-open');opener?.setAttribute('aria-expanded',String(position==='expanded'));
  requestAnimationFrame(()=>syncDeckTimeline());
 }
-function openIosPlayer(){setSheetPosition('expanded');iosSheet.querySelector('.ios-sheet-handle').focus({preventScroll:true})}
+function openIosPlayer(){setSheetPosition('expanded');if(regularMobilePlayer()&&selected){updateSelectedInfo(selected,true);centerPlayingJacket(selected,false)}iosSheet.querySelector('.ios-sheet-handle').focus({preventScroll:true})}
 function sheetSnapPosition(start,offset,velocity,height){
  const threshold=Math.min(112,height*.24);
  if(start==='expanded')return offset>threshold||(offset>12&&velocity>.45)?'compact':'expanded';
@@ -423,13 +424,47 @@ window.addEventListener('resize',syncHeaderHeight,{passive:true});
 const feedback=document.createElement('span');feedback.id='libraryPlaybackStatus';feedback.setAttribute('role','status');miniPlayer.append(feedback);
 
 
+let jacketScrollTimer=0,jacketAutoCenter=null;
+function regularMobilePlayer(){return iosDiscView&&!sheetTurntable}
+function centerPlayingJacket(record,smooth=true){
+ const rail=$('iosJacketRail'),button=rail?.querySelector('[data-jacket="'+records.indexOf(record)+'"]');
+ if(!button)return;
+ clearTimeout(jacketScrollTimer);
+ const left=button.offsetLeft-(rail.clientWidth-button.offsetWidth)/2;
+ if(Math.abs(rail.scrollLeft-left)<2){jacketAutoCenter=null;return}
+ jacketAutoCenter=record;
+ rail.scrollTo({left,behavior:smooth&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});
+}
+function selectPlayerJacket(record,center=true){
+ if(!record)return;
+ if(!regularMobilePlayer()){browseIosRecord(record,center);return}
+ if(record===selected){if(center)centerPlayingJacket(record);return}
+ if(!audioUrl(record,document.baseURI)){browseIosRecord(record,center);return}
+ playRecordTrack(record,0);
+}
 function buildIosJackets(){
  const rail=document.createElement('div');rail.id='iosJacketRail';rail.className='ios-jacket-rail';rail.setAttribute('aria-label','Explorar portadas');
  rail.innerHTML=records.map((r,i)=>'<button type="button" class="ios-jacket" data-jacket="'+i+'" aria-label="Ver '+escape(r.artist+' — '+r.title)+'" style="--jacket-color:'+recordColor(r)+'"><span class="ios-jacket-disc" aria-hidden="true"><i></i></span><span class="sleeve-art"><span class="fallback-type">'+escape(r.title)+'</span><span class="fallback-code">'+escape(r.id)+'</span>'+(cover(r)?'<img src="'+escape(cover(r))+'" alt="" loading="lazy">':'')+'</span></button>').join('');
  iosSheet.querySelector('.ios-sheet-content').prepend(rail);
  rail.querySelectorAll('img').forEach(img=>img.onerror=()=>img.remove());
- rail.querySelectorAll('[data-jacket]').forEach(button=>button.onclick=()=>browseIosRecord(records[Number(button.dataset.jacket)]));
- let timer;rail.addEventListener('scroll',()=>{clearTimeout(timer);timer=setTimeout(()=>{const bounds=rail.getBoundingClientRect(),center=bounds.left+bounds.width/2;let closest=null,distance=Infinity;rail.querySelectorAll('[data-jacket]').forEach(button=>{const b=button.getBoundingClientRect(),d=Math.abs(b.left+b.width/2-center);if(d<distance){distance=d;closest=button}});if(closest){const record=records[Number(closest.dataset.jacket)];if(record!==(pendingRecord||selected))browseIosRecord(record,false)}},130)});
+ rail.querySelectorAll('[data-jacket]').forEach(button=>button.onclick=()=>selectPlayerJacket(records[Number(button.dataset.jacket)]));
+ const userScroll=()=>{jacketAutoCenter=null;clearTimeout(jacketScrollTimer)};
+ rail.addEventListener('pointerdown',userScroll,{passive:true});
+ rail.addEventListener('touchstart',userScroll,{passive:true});
+ rail.addEventListener('wheel',userScroll,{passive:true});
+ rail.addEventListener('scroll',()=>{
+  clearTimeout(jacketScrollTimer);
+  jacketScrollTimer=setTimeout(()=>{
+   if(sheetPosition!=='expanded'||sheetGestureActive)return;
+   const bounds=rail.getBoundingClientRect(),center=bounds.left+bounds.width/2;
+   let closest=null,distance=Infinity;
+   rail.querySelectorAll('[data-jacket]').forEach(button=>{const b=button.getBoundingClientRect(),d=Math.abs(b.left+b.width/2-center);if(d<distance){distance=d;closest=button}});
+   if(!closest)return;
+   const record=records[Number(closest.dataset.jacket)];
+   if(jacketAutoCenter){if(record===jacketAutoCenter)jacketAutoCenter=null;return}
+   if(record!==(pendingRecord||selected))selectPlayerJacket(record,false);
+  },160);
+ });
 }
 function syncIosJackets(r,on=!audio.paused){
  if(!r||!$('iosJacketRail'))return;
@@ -507,6 +542,7 @@ async function playRecordTrack(record,index){
  if(wasCurrent&&!audio.paused&&!audio.ended){audio.pause();return}
  if(!wasSelected)mountRecord(record);
  selectedTrackIndex=index;
+ if(regularMobilePlayer()&&sheetPosition==='expanded'){if(pendingRecord!==record)updateSelectedInfo(record,true);centerPlayingJacket(record,!wasSelected)}
  syncPlaybackNavigation();
  const sound=audioUrl(record,document.baseURI,index);
  if(!sound){notice('Esta pista no tiene un archivo de audio disponible.');return}
@@ -967,6 +1003,10 @@ audio.addEventListener('playing',()=>{
 audio.addEventListener('pause',()=>{if(!demoPlaying)playing(false);refreshRecordTrackLists(selected)});
 audio.addEventListener('ended',()=>{
   playing(false);
+  if(regularMobilePlayer()){
+   const target=playbackStepTarget(1);
+   if(target){playRecordTrack(target.record,target.index);return}
+  }
   refreshRecordTrackLists(selected);
   notice('Adelanto terminado.');
 });
