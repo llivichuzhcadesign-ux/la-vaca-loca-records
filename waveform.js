@@ -35,7 +35,7 @@
    worker.terminate();worker=null;schedule();
    // Reuse real decoded audio measurements for the shared footer without tapping the turntable.
    root.dispatchEvent(new CustomEvent('lvl:record-analysis',{
-    detail:{low:values.low,mid:values.mid,rms:values.rms,duration:buffer.duration}
+    detail:{low:values.low,mid:values.mid,high:values.high,rms:values.rms,duration:buffer.duration}
    }));
   };
   worker.postMessage({channels,sampleRate:buffer.sampleRate,count:Math.min(32768,Math.max(8192,Math.ceil(buffer.duration*40)))},channels.map(a=>a.buffer));

@@ -370,3 +370,8 @@ body:not(.layered-ios-player) .library-mini-player .deck-time{font-size:10px;col
 /* Record sleeves are the single, full-cover playback target. */
 .record-tile>.sleeve{cursor:pointer}
 .record-tile>.sleeve:focus-visible{outline:2px solid var(--lvl-gold-highlight,#e5d6b6);outline-offset:4px}
+
+/* Three real audio-energy bands; scale without moving the artwork or card layout. */
+.sleeve-listening i{height:18px;transform:scaleY(var(--meter-level,.25));transform-origin:center}
+.sleeve-listening i:nth-child(2),.sleeve-listening i:nth-child(3){height:18px}
+@media(prefers-reduced-motion:reduce){.sleeve-listening i{transform:scaleY(.55)}.sleeve-listening i:nth-child(2){transform:scaleY(.85)}.sleeve-listening i:nth-child(3){transform:scaleY(.35)}}

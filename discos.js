@@ -1150,7 +1150,54 @@ function syncLibraryDiscPlayback(){
 }
 audio.addEventListener('play',syncLibraryDiscPlayback);audio.addEventListener('pause',syncLibraryDiscPlayback);audio.addEventListener('ended',syncLibraryDiscPlayback);
 
-function syncLibraryCardStates(){
+// Drive the cover indicator from the decoded track's actual frequency-band energy.
+ // No MediaElementSource connection: native playback and lock-screen audio remain independent.
+ let coverMeterAnalysis=null,coverMeterFrame=0,coverMeterAt=0;
+ let coverMeterLevels=[.2,.2,.2],coverMeterBars=[];
+ function resetCoverMeter(){
+  if(coverMeterFrame)cancelAnimationFrame(coverMeterFrame);
+  coverMeterFrame=0;coverMeterAt=0;coverMeterLevels=[.2,.2,.2];
+  coverMeterBars.forEach(bar=>bar.style.removeProperty('--meter-level'));
+  coverMeterBars=[];
+ }
+ function tickCoverMeter(now){
+  coverMeterFrame=0;
+  if(audio.paused||audio.ended||document.hidden)return;
+  if(now-coverMeterAt>=32){
+   coverMeterAt=now;
+   const bands=coverMeterAnalysis?.bands;
+   if(bands&&coverMeterAnalysis.src===audio.src&&coverMeterAnalysis.duration>0){
+    const ratio=Math.max(0,Math.min(1,audio.currentTime/coverMeterAnalysis.duration));
+    bands.forEach((band,i)=>{
+     const position=ratio*(band.length-1),left=Math.floor(position),mix=position-left;
+     const energy=(band[left]||0)*(1-mix)+(band[Math.min(left+1,band.length-1)]||0)*mix;
+     const target=.16+.84*Math.min(1,Math.pow(energy/coverMeterAnalysis.refs[i],.8));
+     const previous=coverMeterLevels[i];coverMeterLevels[i]=previous+(target-previous)*(target>previous?.8:.42);
+    });
+   }else{coverMeterLevels=[.25,.25,.25]}
+   coverMeterBars.forEach((bar,i)=>bar.style.setProperty('--meter-level',coverMeterLevels[i%3].toFixed(3)));
+  }
+  if(coverMeterBars.length)coverMeterFrame=requestAnimationFrame(tickCoverMeter);
+ }
+ function syncCoverMeter(){
+  const bars=Array.from(gallery.querySelectorAll('.sleeve.is-listening .sleeve-listening i'));
+  if(audio.paused||audio.ended||document.hidden||!bars.length){resetCoverMeter();return}
+  if(coverMeterBars.some((bar,i)=>bar!==bars[i])||coverMeterBars.length!==bars.length){
+   resetCoverMeter();coverMeterBars=bars;
+  }
+  if(!coverMeterFrame)coverMeterFrame=requestAnimationFrame(tickCoverMeter);
+ }
+ window.addEventListener('lvl:record-analysis',event=>{
+  const data=event.detail;
+  if(!data?.low?.length||!data.mid?.length||!data.high?.length||!data.duration){coverMeterAnalysis=null;return}
+  const bands=[data.low,data.mid,data.high];
+  const refs=bands.map(band=>{const sorted=Array.from(band).sort((a,b)=>a-b);return Math.max(.003,sorted[Math.floor((sorted.length-1)*.95)]*1.05)});
+  coverMeterAnalysis={bands,refs,duration:data.duration,src:audio.src};
+  syncCoverMeter();
+ });
+ audio.addEventListener('emptied',()=>{coverMeterAnalysis=null;resetCoverMeter()});
+ document.addEventListener('visibilitychange',syncCoverMeter);
+ function syncLibraryCardStates(){
  const saved=new Set(storedIds('lvl-liked-discs'));
  gallery.querySelectorAll('[data-index]').forEach(card=>{
   const r=records[Number(card.dataset.index)];if(!r)return;
@@ -1158,6 +1205,7 @@ function syncLibraryCardStates(){
   card.classList.toggle('is-listening',on);card.classList.toggle('is-saved',liked);
   card.setAttribute('aria-label','Abrir '+r.artist+' — '+r.title+' · '+price(r)+' · '+stockLabel(r)+(r.condition?' · '+r.condition:'')+(on?' · En reproducción':'')+(liked?' · Guardado en favoritos':''));
  });
+ syncCoverMeter();
 
 }
 function wireLibraryShelves(){
