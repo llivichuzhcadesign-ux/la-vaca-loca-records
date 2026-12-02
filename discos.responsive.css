@@ -210,3 +210,13 @@ body[data-page="discos"]:not(.catalogue-empty) #discGallery:empty{display:none}
   grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),1fr))!important;
  }
 }
+
+/* Regular mobile player occupies the whole visible viewport, including above the site header. */
+.mobile-disc-view .ios-player-sheet:not(.show-turntable){
+ max-height:none;z-index:1010;border:0;border-radius:0;
+ padding-top:env(safe-area-inset-top,0px);
+}
+.mobile-disc-view .ios-player-sheet:not(.show-turntable) .ios-sheet-content{min-height:0}
+.mobile-disc-view .ios-player-sheet:not(.show-turntable) .ios-sheet-controls{
+ padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));
+}

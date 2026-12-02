@@ -270,18 +270,19 @@ function setDiscView(view){
 }
 function setSheetMode(turntable){
  sheetTurntable=turntable;iosSheet.classList.toggle('show-turntable',turntable);
+ sizeIosSheet(sheetHeights()[sheetPosition]);
  if(!turntable&&sheetPosition==='expanded'&&selected){updateSelectedInfo(selected,true);centerPlayingJacket(selected,false)}
  iosSheet.querySelector('.ios-sheet-controls').prepend(playbackTimeline);
  requestAnimationFrame(()=>syncDeckTimeline());
  $('iosTurntableToggle').setAttribute('aria-pressed',String(turntable));$('iosTurntableToggle').setAttribute('aria-label',turntable?'Ver portada':'Ver tocadiscos');
 }
-function sheetHeights(){const height=window.visualViewport?.height||window.innerHeight;const headerHeight=document.querySelector('.editorial-header')?.getBoundingClientRect().height||62;return {compact:0,expanded:Math.max(0,height-headerHeight-8)}}
+function sheetHeights(){const height=window.visualViewport?.height||window.innerHeight;const headerHeight=document.querySelector('.editorial-header')?.getBoundingClientRect().height||62;return {compact:0,expanded:Math.max(0,sheetTurntable?height-headerHeight-8:height)}}
 let sheetGestureActive=false,sheetDragFrame=0,sheetDragOffset=0;
 function sizeIosSheet(height){
  const viewport=window.visualViewport,expanded=sheetHeights().expanded;
  iosSheet.style.height=expanded+'px';
  iosSheet.style.setProperty('--player-height',expanded+'px');
- iosSheet.style.top=((viewport?.offsetTop||0)+(viewport?.height||window.innerHeight)-8-expanded)+'px';
+ iosSheet.style.top=((viewport?.offsetTop||0)+(viewport?.height||window.innerHeight)-(sheetTurntable?8:0)-expanded)+'px';
  iosSheet.style.transform='translate3d(0,'+Math.max(0,expanded-height)+'px,0)';
 }
 function setSheetPosition(position){
