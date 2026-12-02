@@ -220,3 +220,15 @@ body[data-page="discos"]:not(.catalogue-empty) #discGallery:empty{display:none}
 .mobile-disc-view .ios-player-sheet:not(.show-turntable) .ios-sheet-controls{
  padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));
 }
+
+/* Edge-to-edge player: the background fills the safe areas; controls stay inside them. */
+html.lvl-player-edge-to-edge,html.lvl-player-edge-to-edge body{background:#34251b}
+.mobile-disc-view .ios-player-sheet:not(.show-turntable){
+ position:fixed;top:0;left:0;right:0;width:100%;max-width:none;
+ border-radius:0;max-height:none;
+ padding-top:env(safe-area-inset-top,0px);
+ padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);
+}
+.mobile-disc-view .ios-player-sheet:not(.show-turntable) .ios-sheet-controls{
+ padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));
+}

@@ -271,18 +271,24 @@ function setDiscView(view){
 function setSheetMode(turntable){
  sheetTurntable=turntable;iosSheet.classList.toggle('show-turntable',turntable);
  sizeIosSheet(sheetHeights()[sheetPosition]);
+ syncPlayerChrome();
  if(!turntable&&sheetPosition==='expanded'&&selected){updateSelectedInfo(selected,true);centerPlayingJacket(selected,false)}
  iosSheet.querySelector('.ios-sheet-controls').prepend(playbackTimeline);
  requestAnimationFrame(()=>syncDeckTimeline());
  $('iosTurntableToggle').setAttribute('aria-pressed',String(turntable));$('iosTurntableToggle').setAttribute('aria-label',turntable?'Ver portada':'Ver tocadiscos');
 }
-function sheetHeights(){const height=window.visualViewport?.height||window.innerHeight;const headerHeight=document.querySelector('.editorial-header')?.getBoundingClientRect().height||62;return {compact:0,expanded:Math.max(0,sheetTurntable?height-headerHeight-8:height)}}
+function syncPlayerChrome(){
+ const active=iosDiscView&&sheetPosition==='expanded'&&!sheetTurntable;
+ document.documentElement.classList.toggle('lvl-player-edge-to-edge',active);
+ document.querySelector('meta[name="theme-color"]')?.setAttribute('content',active?'#34251b':'#090907');
+}
+function sheetHeights(){const height=sheetTurntable?(window.visualViewport?.height||window.innerHeight):Math.max(window.innerHeight,document.documentElement.clientHeight);const headerHeight=document.querySelector('.editorial-header')?.getBoundingClientRect().height||62;return {compact:0,expanded:Math.max(0,sheetTurntable?height-headerHeight-8:height)}}
 let sheetGestureActive=false,sheetDragFrame=0,sheetDragOffset=0;
 function sizeIosSheet(height){
  const viewport=window.visualViewport,expanded=sheetHeights().expanded;
  iosSheet.style.height=expanded+'px';
  iosSheet.style.setProperty('--player-height',expanded+'px');
- iosSheet.style.top=((viewport?.offsetTop||0)+(viewport?.height||window.innerHeight)-(sheetTurntable?8:0)-expanded)+'px';
+ iosSheet.style.top=sheetTurntable?((viewport?.offsetTop||0)+(viewport?.height||window.innerHeight)-8-expanded)+'px':'0px';
  iosSheet.style.transform='translate3d(0,'+Math.max(0,expanded-height)+'px,0)';
 }
 function setSheetPosition(position){
@@ -295,6 +301,7 @@ function setSheetPosition(position){
  sizeIosSheet(sheetHeights()[position]);
  iosSheet.inert=position==='compact';iosSheet.setAttribute('aria-hidden',String(position==='compact'));
  document.body.dataset.playerPosition=position;
+ syncPlayerChrome();
  syncIosPlayerScrollLock(position==='expanded');
  document.body.style.setProperty('--player-space','104px');
  const opener=document.querySelector('.mini-player-open');opener?.setAttribute('aria-expanded',String(position==='expanded'));
