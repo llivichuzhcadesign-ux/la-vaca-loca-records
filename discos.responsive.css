@@ -232,3 +232,15 @@ html.lvl-player-edge-to-edge,html.lvl-player-edge-to-edge body{background:#34251
 .mobile-disc-view .ios-player-sheet:not(.show-turntable) .ios-sheet-controls{
  padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));
 }
+
+/* Both mobile player modes share the same edge-to-edge shell. */
+.mobile-disc-view .ios-player-sheet.show-turntable{
+ position:fixed;top:0;left:0;right:0;width:100%;max-width:none;max-height:none;
+ z-index:1010;border:0;border-radius:0;padding-top:env(safe-area-inset-top,0px);
+ padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);
+}
+.mobile-disc-view .ios-player-sheet .ios-sheet-head,
+.mobile-disc-view .ios-player-sheet .ios-sheet-controls{touch-action:none}
+.mobile-disc-view .ios-player-sheet .ios-sheet-content{touch-action:auto}
+.mobile-disc-view .ios-player-sheet .ios-jacket-rail{touch-action:pan-x}
+.mobile-disc-view .ios-player-sheet .deck-stage{touch-action:none}
